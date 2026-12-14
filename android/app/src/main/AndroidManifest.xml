@@ -1,6 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Release builds need this to reach Supabase (debug adds it automatically) -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="nhom4_ewu"
+        android:label="EWU"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

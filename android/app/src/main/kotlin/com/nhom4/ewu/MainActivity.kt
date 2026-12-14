@@ -1,4 +1,4 @@
-package com.example.nhom4_ewu
+package com.nhom4.ewu
 
 import io.flutter.embedding.android.FlutterActivity
 

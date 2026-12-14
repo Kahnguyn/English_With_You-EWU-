@@ -23,11 +23,30 @@
 
 1. Cài Flutter stable (nhóm dùng **Flutter 3.50.1**).
 2. `flutter pub get`
-3. Chép `env.example.json` thành `env.json` rồi điền `SUPABASE_URL`, `SUPABASE_ANON_KEY` (lấy từ dự án Supabase của nhóm).
+3. Chép `env.example.json` thành `env.json` rồi điền `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` (Supabase dashboard → Project Settings → API Keys, khóa **publishable**).
    `env.json` đã nằm trong `.gitignore` – **không commit file này, không bao giờ đưa `service_role` key vào app hay repo.**
 4. `flutter run --dart-define-from-file=env.json`
+   (VS Code: chọn cấu hình **EWU (debug)** trong `.vscode/launch.json`, đã kèm sẵn tham số này.)
+   Debug Console in `Supabase: kết nối thành công` là đã kết nối được.
 
 _(Phần migration, seed và tài khoản demo sẽ bổ sung ở Phase 2.)_
+
+## Cấu trúc thư mục
+
+```
+lib/
+  main.dart, app.dart
+  core/        theme, router, supabase, widgets dùng chung, utils (ngày học theo múi giờ)
+  features/<tên>/
+    data/          repository (chỗ duy nhất gọi Supabase)
+    providers/     Riverpod providers
+    presentation/  màn hình
+```
+
+- Package Android: `com.nhom4.ewu`, tên hiển thị **EWU**.
+- Riverpod viết tay (**không** dùng code generation), cả nhóm dùng chung một kiểu.
+- Màn hình không gọi Supabase trực tiếp: repository → provider → màn hình.
+- Đổi giờ UTC sang "ngày học" chỉ qua `studyDay()` trong `lib/core/utils/study_day.dart`.
 
 ## Quy ước làm việc
 
