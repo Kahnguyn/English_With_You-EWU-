@@ -1,17 +1,48 @@
-# nhom4_ewu
+# EWU – English With You
 
-A new Flutter project.
+Ứng dụng học tiếng Anh trên Android: flashcard ôn tập theo SM-2, ngữ pháp, theo dõi tiến độ và streak.
 
-## Getting Started
+Đồ án cuối kỳ học phần **Lập trình trên thiết bị di động (CMP177)** – Nhóm 4.
 
-This project is a starting point for a Flutter application.
+## Thành viên
 
-A few resources to get you started if this is your first Flutter project:
+| Họ tên | MSSV | Phụ trách |
+|--------|------|-----------|
+| _(cập nhật)_ | | |
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Công nghệ
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+| Thành phần | Công nghệ | Mục đích |
+|------------|-----------|----------|
+| Mobile App | Flutter / Dart | Xây dựng ứng dụng |
+| Backend, CSDL, Auth | Supabase (PostgreSQL, RLS, Auth) | Lưu trữ dữ liệu, đăng nhập |
+| State Management | Riverpod | Quản lý trạng thái |
+| Điều hướng | go_router | Điều hướng, chặn màn hình theo vai trò |
+
+## Cài đặt và chạy
+
+1. Cài Flutter stable (nhóm dùng **Flutter 3.50.1**).
+2. `flutter pub get`
+3. Chép `env.example.json` thành `env.json` rồi điền `SUPABASE_URL`, `SUPABASE_ANON_KEY` (lấy từ dự án Supabase của nhóm).
+   `env.json` đã nằm trong `.gitignore` – **không commit file này, không bao giờ đưa `service_role` key vào app hay repo.**
+4. `flutter run --dart-define-from-file=env.json`
+
+_(Phần migration, seed và tài khoản demo sẽ bổ sung ở Phase 2.)_
+
+## Quy ước làm việc
+
+**Nhánh**
+- `main` luôn chạy được.
+- Mỗi task làm trên nhánh `feature/<tên>`, mở pull request, một người khác xem rồi merge.
+- Merge bằng **merge commit**, không squash, để giữ commit của từng người.
+- Không bao giờ `git push --force` lên `main`.
+
+**Commit**
+- Dạng `feat: ...`, `fix: ...`, `docs: ...`, `test: ...`, `chore: ...`.
+- Commit nhỏ và đều, ít nhất vài lần mỗi tuần.
+- `git config user.email` phải trùng email tài khoản GitHub, nếu không commit không được tính cho bạn.
+
+**Supabase**
+- Không sửa bảng bằng tay trên dashboard; mọi thay đổi là một file migration mới, đã push thì không sửa file cũ.
+- Chỉ một người chạy `supabase db push` lên dự án chung.
+- Lỡ đẩy khóa lên repo: đổi khóa trên Supabase ngay, xóa file thôi là chưa đủ.
