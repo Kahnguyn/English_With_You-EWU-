@@ -65,7 +65,17 @@ void main() {
     await tester.tap(find.byIcon(Icons.person));
     await tester.pumpAndSettle();
     expect(find.text('An'), findsOneWidget);
+    expect(find.text('Người học'), findsOneWidget);
     expect(find.text('Quản trị nội dung'), findsNothing);
+
+    // Sign-out asks first; "Hủy" keeps the user on the account tab.
+    await tester.tap(find.text('Đăng xuất'));
+    await tester.pumpAndSettle();
+    expect(find.text('Đăng xuất?'), findsOneWidget);
+    await tester.tap(find.text('Hủy'));
+    await tester.pumpAndSettle();
+    expect(find.text('Đăng xuất?'), findsNothing);
+    expect(find.text('An'), findsOneWidget);
   });
 
   testWidgets('learner typing /admin is sent back to Hôm nay', (tester) async {
