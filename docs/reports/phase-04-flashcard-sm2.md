@@ -8,10 +8,10 @@
 |---|---|
 | Phase | Phase 4: Flashcard, SM-2 và phát âm |
 | Bắt đầu | 16/12/2026 (commit `e81a4a3`) |
-| Kết thúc | Chưa kết thúc: còn bước thử trên thiết bị, chụp ảnh và mở pull request |
+| Kết thúc | Code merge vào `main` ngày 16/12/2026 (PR #4); còn bước thử trên thiết bị và chụp ảnh |
 | Người thực hiện | **(cần bổ sung họ tên, MSSV)**, tài khoản Git `nguyenkha07112006` |
 | Nhánh | `feature/flashcard-sm2` (tách từ `main` sau PR #3) |
-| Pull request | Chưa có (nhánh chưa push) |
+| Pull request | [#4](https://github.com/Kahnguyn/English_With_You-EWU-/pull/4) `feature/flashcard-sm2` → `main`, merge bằng merge commit (merge theo yêu cầu nhóm, trước khi thử tay trên thiết bị) |
 
 Commit chính:
 | Hash | Thông điệp |
@@ -185,7 +185,7 @@ Bảng kiểm trạng thái (theo code và widget test; cột "Thiết bị" là
 
 Trước khi sang phase sau:
 1. Thử tay theo mục 10 trên máy ảo/điện thoại thật (đăng nhập `learner@example.com`; chạy lại `supabase/demo_progress.sql` nếu cần đủ thẻ đến hạn), chụp ảnh, đổi trạng thái trong `docs/bang-chuc-nang.md`.
-2. Push nhánh `feature/flashcard-sm2`, mở pull request vào `main`, merge bằng merge commit.
+2. ~~Push nhánh, mở pull request, merge~~: đã xong (PR #4). Lỗi phát hiện khi thử tay thì sửa trên nhánh `fix/...` mới.
 3. Migration đã có trên dự án Supabase chung, các máy khác không cần push lại.
 
 ## 15. Chuẩn bị vấn đáp
