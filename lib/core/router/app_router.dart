@@ -3,6 +3,12 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../features/account/presentation/account_screen.dart';
+import '../../features/account/providers/profile_provider.dart';
+import '../../features/admin/presentation/admin_screen.dart';
+import '../../features/auth/presentation/forgot_password_screen.dart';
+import '../../features/auth/presentation/login_screen.dart';
+import '../../features/auth/presentation/signup_screen.dart';
+import '../../features/auth/providers/auth_providers.dart';
 import '../../features/grammar/presentation/grammar_screen.dart';
 import '../../features/progress/presentation/progress_screen.dart';
 import '../../features/today/presentation/today_screen.dart';
@@ -18,10 +24,36 @@ const List<_Tab> _tabs = [
   (path: '/account', label: 'Tài khoản', icon: Icons.person, screen: AccountScreen()),
 ];
 
+const _signedOutPaths = {'/login', '/signup'};
+
+/// All sign-in and role checks live here, not in the screens. Real protection is RLS; this only routes.
+String? _redirect(Ref ref, GoRouterState state) {
+  final path = state.matchedLocation;
+  // Open both signed in and out: the reset code signs the user in halfway through the form.
+  if (path == '/forgot-password') return null;
+  final signedIn = ref.read(currentUserIdProvider) != null;
+  if (!signedIn) return _signedOutPaths.contains(path) ? null : '/login';
+  if (_signedOutPaths.contains(path)) return _tabs.first.path;
+  if (path.startsWith('/admin') && ref.read(profileProvider).value?.isAdmin != true) return _tabs.first.path;
+  return null;
+}
+
 final routerProvider = Provider<GoRouter>((ref) {
+  // Re-run the redirect when the user signs in/out or their profile (role) loads.
+  final refresh = ValueNotifier(0);
+  ref.listen(currentUserIdProvider, (_, _) => refresh.value++);
+  ref.listen(profileProvider, (_, _) => refresh.value++);
+  ref.onDispose(refresh.dispose);
+
   return GoRouter(
     initialLocation: _tabs.first.path,
+    refreshListenable: refresh,
+    redirect: (_, state) => _redirect(ref, state),
     routes: [
+      GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
+      GoRoute(path: '/signup', builder: (_, _) => const SignUpScreen()),
+      GoRoute(path: '/forgot-password', builder: (_, _) => const ForgotPasswordScreen()),
+      GoRoute(path: '/admin', builder: (_, _) => const AdminScreen()),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => _HomeShell(shell: shell),
         branches: [
