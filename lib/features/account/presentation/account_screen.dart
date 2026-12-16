@@ -1,13 +1,144 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-class AccountScreen extends StatelessWidget {
+import '../../../core/widgets/async_view.dart';
+import '../../auth/data/auth_repository.dart';
+import '../../auth/providers/auth_providers.dart';
+import '../data/profile_repository.dart';
+import '../providers/profile_provider.dart';
+
+class AccountScreen extends ConsumerWidget {
   const AccountScreen({super.key});
+
+  Future<void> _editName(BuildContext context, WidgetRef ref, Profile profile) async {
+    final name = await showDialog<String>(
+      context: context,
+      builder: (_) => _NameDialog(initial: profile.displayName),
+    );
+    if (name == null || name == profile.displayName) return;
+    try {
+      await ref.read(profileRepositoryProvider).updateDisplayName(profile.id, name);
+      ref.invalidate(profileProvider);
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Không lưu được tên. Kiểm tra mạng rồi thử lại.')),
+        );
+      }
+    }
+  }
+
+  Future<void> _signOut(BuildContext context, WidgetRef ref) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Đăng xuất?'),
+        content: const Text('Bạn sẽ cần đăng nhập lại để tiếp tục học.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Hủy')),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Đăng xuất')),
+        ],
+      ),
+    );
+    if (ok != true || !context.mounted) return;
+    try {
+      await ref.read(authRepositoryProvider).signOut(); // the router then opens the login screen
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(authErrorMessage(e))));
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final email = ref.watch(sessionProvider)?.user.email ?? '';
+    return Scaffold(
+      appBar: AppBar(title: const Text('Tài khoản')),
+      body: AsyncView<Profile?>(
+        value: ref.watch(profileProvider),
+        onRetry: () => ref.invalidate(profileProvider),
+        isEmpty: (p) => p == null,
+        builder: (profile) => ListView(
+          children: [
+            ListTile(
+              leading: const Icon(Icons.badge_outlined),
+              title: Text(profile!.displayName.isEmpty ? '(chưa đặt tên)' : profile.displayName),
+              subtitle: const Text('Tên hiển thị'),
+              trailing: const Icon(Icons.edit_outlined),
+              onTap: () => _editName(context, ref, profile),
+            ),
+            ListTile(
+              leading: const Icon(Icons.email_outlined),
+              title: Text(email),
+              subtitle: const Text('Email'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.verified_user_outlined),
+              title: Text(profile.isAdmin ? 'Quản trị viên' : 'Người học'),
+              subtitle: const Text('Vai trò'),
+            ),
+            // Reminder settings arrive in Phase 8.1.
+            const ListTile(
+              enabled: false,
+              leading: Icon(Icons.notifications_outlined),
+              title: Text('Nhắc học hằng ngày'),
+              subtitle: Text('Sắp có'),
+            ),
+            // Only a shortcut: the router and RLS are what block non-admins.
+            if (profile.isAdmin)
+              ListTile(
+                leading: const Icon(Icons.admin_panel_settings_outlined),
+                title: const Text('Quản trị nội dung'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push('/admin'),
+              ),
+            const Divider(),
+            ListTile(
+              leading: const Icon(Icons.logout),
+              title: const Text('Đăng xuất'),
+              onTap: () => _signOut(context, ref),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _NameDialog extends StatefulWidget {
+  const _NameDialog({required this.initial});
+
+  final String initial;
+
+  @override
+  State<_NameDialog> createState() => _NameDialogState();
+}
+
+class _NameDialogState extends State<_NameDialog> {
+  late final _controller = TextEditingController(text: widget.initial);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _save() {
+    final name = _controller.text.trim();
+    if (name.isNotEmpty) Navigator.pop(context, name);
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Tài khoản')),
-      body: const Center(child: Text('Tài khoản – đang xây dựng')),
+    return AlertDialog(
+      title: const Text('Tên hiển thị'),
+      content: TextField(controller: _controller, autofocus: true, maxLength: 40, onSubmitted: (_) => _save()),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Hủy')),
+        FilledButton(onPressed: _save, child: const Text('Lưu')),
+      ],
     );
   }
 }

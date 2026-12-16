@@ -29,7 +29,41 @@
    (VS Code: chọn cấu hình **EWU (debug)** trong `.vscode/launch.json`, đã kèm sẵn tham số này.)
    Debug Console in `Supabase: kết nối thành công` là đã kết nối được.
 
-_(Phần migration, seed và tài khoản demo sẽ bổ sung ở Phase 2.)_
+## Cơ sở dữ liệu (Supabase)
+
+Toàn bộ bảng, quyền (RLS) và dữ liệu mẫu nằm trong `supabase/`:
+
+| File | Nội dung |
+|------|----------|
+| `migrations/*_profiles.sql` | Hồ sơ người dùng, vai trò `learner`/`admin`, hàm `is_admin()` |
+| `migrations/*_content.sql` | Bộ từ, từ vựng, bài ngữ pháp, câu hỏi |
+| `migrations/*_progress.sql` | Thẻ SM-2, nhật ký ôn, lần làm bài, thống kê theo ngày |
+| `migrations/*_api_grants.sql` | Quyền bảng cho người dùng đã đăng nhập (dự án Supabase mới không tự cấp); RLS vẫn quyết định từng dòng |
+| `seed.sql` | 3 bộ từ × 20 từ, 3 bài ngữ pháp × 8 câu (đủ 3 dạng) |
+| `tests/rls_check.sql` | Kiểm tra RLS: tự tạo 3 user tạm, chạy 15 phép thử, rồi tự xóa |
+| `demo_progress.sql` | Gán quyền admin và tạo tiến độ giả ~9 ngày cho tài khoản demo |
+
+**Dựng dữ liệu lên dự án Supabase chung** (chỉ một người làm, dùng Supabase CLI qua `npx supabase`):
+
+```powershell
+npx supabase login
+npx supabase link --project-ref <project-ref>
+npx supabase db push --include-seed
+```
+
+Máy có Docker thì chạy cục bộ: `npx supabase start` rồi `npx supabase db reset` (dựng lại bảng + seed bằng 1 lệnh).
+
+**Tài khoản demo** (mật khẩu không ghi trong repo, nhóm tự giữ):
+1. Supabase dashboard → Authentication → Users → *Add user* → tạo `learner@example.com` và `admin@example.com`, tick *Auto Confirm User*.
+2. SQL Editor → dán và chạy nội dung `supabase/demo_progress.sql`.
+   Chạy lại file này trước khi quay video: ngày trong dữ liệu giả tính theo hôm nay nên streak và biểu đồ luôn đúng.
+
+**Cấu hình đăng nhập** (Supabase dashboard → Authentication, chỉ một người làm):
+- *Email Templates → Reset Password*: thay liên kết bằng mã, ví dụ `<p>Mã đặt lại mật khẩu EWU: <b>{{ .Token }}</b></p>`. App đọc mã 6 số này ở màn Quên mật khẩu.
+- *Sign In / Providers → Email*: đặt *Minimum password length* = 8 cho khớp với app.
+- *Sign In / Providers → Email*: khi phát triển nên tắt *Confirm email* (email có sẵn của Supabase chỉ gửi vài thư mỗi giờ). Trước khi quay video thì cấu hình SMTP riêng hoặc để tắt.
+
+**Quy ước:** chấm điểm SM-2 Khó = 2, Vừa = 4, Dễ = 5 (cột `review_logs.rating`). Mọi thời điểm lưu `timestamptz` (UTC); chỉ `daily_stats.stat_date` là ngày theo múi giờ người dùng.
 
 ## Cấu trúc thư mục
 
