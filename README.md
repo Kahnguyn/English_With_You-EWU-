@@ -38,8 +38,9 @@ Toàn bộ bảng, quyền (RLS) và dữ liệu mẫu nằm trong `supabase/`:
 | `migrations/*_profiles.sql` | Hồ sơ người dùng, vai trò `learner`/`admin`, hàm `is_admin()` |
 | `migrations/*_content.sql` | Bộ từ, từ vựng, bài ngữ pháp, câu hỏi |
 | `migrations/*_progress.sql` | Thẻ SM-2, nhật ký ôn, lần làm bài, thống kê theo ngày |
+| `migrations/*_api_grants.sql` | Quyền bảng cho người dùng đã đăng nhập (dự án Supabase mới không tự cấp); RLS vẫn quyết định từng dòng |
 | `seed.sql` | 3 bộ từ × 20 từ, 3 bài ngữ pháp × 8 câu (đủ 3 dạng) |
-| `tests/rls_check.sql` | Kiểm tra RLS: tự tạo 3 user tạm, chạy 13 phép thử, rồi tự xóa |
+| `tests/rls_check.sql` | Kiểm tra RLS: tự tạo 3 user tạm, chạy 15 phép thử, rồi tự xóa |
 | `demo_progress.sql` | Gán quyền admin và tạo tiến độ giả ~9 ngày cho tài khoản demo |
 
 **Dựng dữ liệu lên dự án Supabase chung** (chỉ một người làm, dùng Supabase CLI qua `npx supabase`):
