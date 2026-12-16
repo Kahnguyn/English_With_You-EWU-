@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/utils/study_day.dart';
 import '../../account/providers/profile_provider.dart';
 import '../../auth/providers/auth_providers.dart';
+import '../../progress/providers/dashboard_providers.dart';
 import '../data/flashcard_repository.dart';
 import '../domain/sm2.dart';
 
@@ -42,13 +43,17 @@ final myWordsProvider = FutureProvider<List<Word>>((ref) async {
   return ref.read(flashcardRepositoryProvider).fetchMyWords(userId);
 });
 
-/// Call after a card is reviewed. Phase 5 adds its dashboard/streak providers here.
+/// Call after a card is reviewed (Phase 6: also after a grammar exercise).
 void refreshAfterReview(WidgetRef ref) {
   ref.invalidate(decksProvider);
+  // Tab Hôm nay và Tiến độ đọc lại streak, thời gian học, cột hôm nay.
+  ref.invalidate(dashboardProvider);
 }
 
 /// Call after the user adds, edits or deletes one of their own cards.
 void refreshAfterCardChange(WidgetRef ref) {
   ref.invalidate(myWordsProvider);
   ref.invalidate(decksProvider);
+  // Xóa một từ đã thuộc làm giảm số "từ đã thuộc".
+  ref.invalidate(dashboardProvider);
 }

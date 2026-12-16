@@ -99,6 +99,9 @@ List<ReviewCard> buildReviewQueue(List<ReviewCard> due, {required int newLimit})
       ...due.where((c) => c.isNew).take(newLimit < 0 ? 0 : newLimit),
     ];
 
+/// Số thẻ cần ôn hôm nay, dùng chung cho tab Từ vựng và Hôm nay để hai nơi cùng một con số.
+int totalDue(List<DeckSummary> decks) => decks.fold(0, (sum, d) => sum + d.dueCount);
+
 /// Error text for the flashcard screens.
 String flashcardErrorMessage(Object error) {
   if (error is PostgrestException) {
