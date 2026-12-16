@@ -14,3 +14,9 @@ Cập nhật ngay khi một chức năng xong. Trạng thái chỉ ghi "Hoàn th
 | 8 | Tài khoản | Xem, sửa hồ sơ (tên hiển thị), đăng xuất | Chưa hoàn thiện | 3 |
 | 9 | Tài khoản | Phân quyền người học / admin (chặn trang quản trị) | Chưa hoàn thiện | 3 |
 | 10 | Tài khoản | Đăng nhập Google | Chưa hoàn thiện | 3 |
+| 11 | Từ vựng | Danh sách bộ từ (bộ chung + "Thẻ của tôi") kèm số từ, số thẻ đến hạn; nút "Học bộ này" | Chưa hoàn thiện | 4 |
+| 12 | Flashcard | Ôn thẻ đến hạn: lật thẻ (chạm/vuốt), nút Khó/Vừa/Dễ kèm số ngày ôn lại, thanh tiến độ, màn tổng kết | Chưa hoàn thiện | 4 |
+| 13 | Flashcard | Lịch ôn lặp lại ngắt quãng SM-2 (Khó → mai gặp lại, Dễ → lùi xa hơn), lưu kết quả ôn và thống kê ngày | Chưa hoàn thiện | 4 |
+| 14 | Flashcard | Giới hạn 10 thẻ mới mỗi ngày | Chưa hoàn thiện | 4 |
+| 15 | Phát âm | Phát âm từ và câu ví dụ (giọng en-US), báo khi máy chưa có giọng tiếng Anh | Chưa hoàn thiện | 4 |
+| 16 | Flashcard | Tự tạo, sửa, xóa thẻ (Thẻ của tôi); thẻ mới tự vào lượt ôn | Chưa hoàn thiện | 4 |

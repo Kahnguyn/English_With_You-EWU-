@@ -9,19 +9,38 @@ import '../../features/auth/presentation/forgot_password_screen.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/signup_screen.dart';
 import '../../features/auth/providers/auth_providers.dart';
+import '../../features/flashcard/data/flashcard_repository.dart';
+import '../../features/flashcard/presentation/card_form_screen.dart';
+import '../../features/flashcard/presentation/my_cards_screen.dart';
+import '../../features/flashcard/presentation/review_screen.dart';
 import '../../features/grammar/presentation/grammar_screen.dart';
 import '../../features/progress/presentation/progress_screen.dart';
 import '../../features/today/presentation/today_screen.dart';
 import '../../features/vocabulary/presentation/vocabulary_screen.dart';
 
-typedef _Tab = ({String path, String label, IconData icon, Widget screen});
+typedef _Tab = ({String path, String label, IconData icon, Widget screen, List<RouteBase> routes});
 
-const List<_Tab> _tabs = [
-  (path: '/today', label: 'Hôm nay', icon: Icons.today, screen: TodayScreen()),
-  (path: '/vocabulary', label: 'Từ vựng', icon: Icons.style, screen: VocabularyScreen()),
-  (path: '/grammar', label: 'Ngữ pháp', icon: Icons.menu_book, screen: GrammarScreen()),
-  (path: '/progress', label: 'Tiến độ', icon: Icons.insights, screen: ProgressScreen()),
-  (path: '/account', label: 'Tài khoản', icon: Icons.person, screen: AccountScreen()),
+final List<_Tab> _tabs = [
+  (path: '/today', label: 'Hôm nay', icon: Icons.today, screen: TodayScreen(), routes: []),
+  (
+    path: '/vocabulary',
+    label: 'Từ vựng',
+    icon: Icons.style,
+    screen: VocabularyScreen(),
+    routes: [
+      GoRoute(
+        path: 'my-cards',
+        builder: (_, _) => const MyCardsScreen(),
+        routes: [
+          // extra: the Word to edit; none = new card.
+          GoRoute(path: 'edit', builder: (_, state) => CardFormScreen(word: state.extra as Word?)),
+        ],
+      ),
+    ],
+  ),
+  (path: '/grammar', label: 'Ngữ pháp', icon: Icons.menu_book, screen: GrammarScreen(), routes: []),
+  (path: '/progress', label: 'Tiến độ', icon: Icons.insights, screen: ProgressScreen(), routes: []),
+  (path: '/account', label: 'Tài khoản', icon: Icons.person, screen: AccountScreen(), routes: []),
 ];
 
 const _signedOutPaths = {'/login', '/signup'};
@@ -54,12 +73,14 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/signup', builder: (_, _) => const SignUpScreen()),
       GoRoute(path: '/forgot-password', builder: (_, _) => const ForgotPasswordScreen()),
       GoRoute(path: '/admin', builder: (_, _) => const AdminScreen()),
+      // Full screen (no tab bar). ?deck=<id> | mine; none = every deck.
+      GoRoute(path: '/review', builder: (_, state) => ReviewScreen(deckId: state.uri.queryParameters['deck'])),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => _HomeShell(shell: shell),
         branches: [
           for (final tab in _tabs)
             StatefulShellBranch(
-              routes: [GoRoute(path: tab.path, builder: (_, _) => tab.screen)],
+              routes: [GoRoute(path: tab.path, builder: (_, _) => tab.screen, routes: tab.routes)],
             ),
         ],
       ),
