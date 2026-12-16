@@ -20,3 +20,10 @@ Cập nhật ngay khi một chức năng xong. Trạng thái chỉ ghi "Hoàn th
 | 14 | Flashcard | Giới hạn 10 thẻ mới mỗi ngày | Chưa hoàn thiện | 4 |
 | 15 | Phát âm | Phát âm từ và câu ví dụ (giọng en-US), báo khi máy chưa có giọng tiếng Anh | Chưa hoàn thiện | 4 |
 | 16 | Flashcard | Tự tạo, sửa, xóa thẻ (Thẻ của tôi); thẻ mới tự vào lượt ôn | Chưa hoàn thiện | 4 |
+| 17 | Ngữ pháp | Danh sách bài (trình độ, tiến độ đã làm/đúng) và đọc lý thuyết ngắn có nguồn tham khảo | Chưa hoàn thiện | 6 |
+| 18 | Ngữ pháp | Bài điền từ (ô nhập) | Chưa hoàn thiện | 6 |
+| 19 | Ngữ pháp | Bài sắp xếp câu (chạm hoặc kéo thả mảnh từ, nút Đặt lại) | Chưa hoàn thiện | 6 |
+| 20 | Ngữ pháp | Bài trắc nghiệm | Chưa hoàn thiện | 6 |
+| 21 | Ngữ pháp | Chấm đáp án (nhiều đáp án chấp nhận, bỏ qua hoa thường, khoảng trắng, dấu nháy, dấu chấm cuối); sai thì hiện đáp án đúng và giải thích | Chưa hoàn thiện | 6 |
+| 22 | Ngữ pháp | Kết quả bài (số câu đúng/tổng, thời gian); lưu kết quả, tính vào streak | Chưa hoàn thiện | 6 |
+| 23 | Hôm nay | Gợi ý bài ngữ pháp tiếp theo chưa làm xong | Chưa hoàn thiện | 6 |

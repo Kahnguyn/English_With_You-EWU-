@@ -42,9 +42,11 @@ Toàn bộ bảng, quyền (RLS) và dữ liệu mẫu nằm trong `supabase/`:
 | `migrations/*_progress.sql` | Thẻ SM-2, nhật ký ôn, lần làm bài, thống kê theo ngày |
 | `migrations/*_api_grants.sql` | Quyền bảng cho người dùng đã đăng nhập (dự án Supabase mới không tự cấp); RLS vẫn quyết định từng dòng |
 | `migrations/*_flashcard_review.sql` | Hàm `record_review` (lưu 1 lượt ôn trong 1 transaction), `start_deck` (bắt đầu học cả bộ, không tạo trùng), trigger tự tạo thẻ ôn cho từ người dùng tự thêm |
-| `seed.sql` | 3 bộ từ × 20 từ, 3 bài ngữ pháp × 8 câu (đủ 3 dạng) |
+| `migrations/*_grammar_practice.sql` | Hàm `record_exercise_attempt` (lưu 1 câu ngữ pháp + cộng `daily_stats` trong 1 transaction); bổ sung đáp án đúng khác cho câu sắp xếp và nguồn tham khảo cho 3 bài |
+| `seed.sql` | 3 bộ từ × 20 từ, 3 bài ngữ pháp × 8 câu (đủ 3 dạng, có giải thích và nguồn tham khảo) |
 | `tests/rls_check.sql` | Kiểm tra RLS: tự tạo 3 user tạm, chạy 15 phép thử, rồi tự xóa |
 | `tests/flashcard_check.sql` | Kiểm tra 3 hàm trên với 2 tài khoản demo, chạy trong transaction rồi rollback |
+| `tests/grammar_check.sql` | Kiểm tra `record_exercise_attempt` (lưu lần làm, cắt 120 s, cộng `daily_stats`, RLS, `anon`), cũng rollback |
 | `demo_progress.sql` | Gán quyền admin và tạo tiến độ giả ~9 ngày cho tài khoản demo |
 
 **Dựng dữ liệu lên dự án Supabase chung** (chỉ một người làm, dùng Supabase CLI qua `npx supabase`):
@@ -75,6 +77,12 @@ Máy có Docker thì chạy cục bộ: `npx supabase start` rồi `npx supabase
 - `due_at` = 00:00 (giờ người dùng) của ngày ôn lại; "đến hạn hôm nay" = `due_at` trước 00:00 ngày mai (`endOfStudyDay()`).
 - Tối đa `newCardsPerDay = 10` thẻ mới mỗi ngày học. "Từ đã thuộc" chỉ có một định nghĩa: `isMastered()` (`interval_days >= 21`).
 - Ghi kết quả ôn chỉ qua RPC `record_review` (một transaction: thẻ + nhật ký + `daily_stats`).
+
+**Ngữ pháp** (Phase 6, `lib/features/grammar/`):
+- Chấm đáp án chỉ qua `isAnswerCorrect()` (`domain/grading.dart`): bỏ khoảng trắng thừa, không phân biệt hoa thường, nháy cong = nháy thẳng, bỏ dấu `. ! ?` cuối, so với danh sách `payload.accepted` (đáp án đầu tiên là đáp án hiện cho người học).
+- Mỗi câu lưu ngay khi bấm "Kiểm tra" qua RPC `record_exercise_attempt` (một transaction: `exercise_attempts` + `daily_stats.exercises_done/correct_answers/study_ms`), nên làm bài cũng tính vào streak. Mỗi câu tính tối đa 120 s.
+- Một bài "làm xong" khi mọi câu đã được trả lời ít nhất một lần (đúng hay sai). "Bài ngữ pháp hôm nay" chỉ có một định nghĩa: `nextLesson()` = bài đầu tiên (theo `sort_order`) chưa làm xong.
+- Thêm dạng câu hỏi mới: thêm vào `supportedExerciseTypes` và một nhánh trong màn làm bài; không đổi bảng (dạng app chưa biết thì bị bỏ qua chứ không lỗi). Bảng vẫn có `check` 3 dạng, thêm dạng phải có migration nới `check`.
 
 **Build Android trên máy có đường dẫn tiếng Việt có dấu** (thư mục `Môn Thiết bị di động`, tên user `Kha Nguyễn`): Gradle/Java báo `Could not find or load main class org.gradle.wrapper.GradleWrapperMain` rồi `Unable to establish loopback connection`. Cách đã chạy được (PowerShell):
 
