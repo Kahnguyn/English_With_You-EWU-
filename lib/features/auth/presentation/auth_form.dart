@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/auth_repository.dart';
 
-/// Same as `minimum_password_length` in supabase/config.jsonc.
-const minPasswordLength = 6;
+/// Same as `minimum_password_length` in supabase/config.jsonc (set it on the dashboard too).
+const minPasswordLength = 8;
 
 final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 final _codePattern = RegExp(r'^\d{6}$');

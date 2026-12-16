@@ -16,8 +16,8 @@ void main() {
   });
 
   test('password, code and confirm validators', () {
-    expect(validatePassword('12345'), isNotNull);
-    expect(validatePassword('123456'), isNull);
+    expect(validatePassword('1234567'), isNotNull);
+    expect(validatePassword('12345678'), isNull);
     expect(validateCode('123456'), isNull);
     expect(validateCode('12345'), isNotNull);
     expect(validateCode('12345a'), isNotNull);

@@ -37,7 +37,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with AuthFormState {
       children: [
         Text('English with you', style: Theme.of(context).textTheme.headlineSmall, textAlign: TextAlign.center),
         EmailField(controller: _email),
-        PasswordField(controller: _password, onSubmitted: _signIn),
+        // Only non-empty: older accounts may have shorter passwords, and the server checks the rest.
+        PasswordField(controller: _password, validator: validateRequired, onSubmitted: _signIn),
         SubmitButton(label: 'Đăng nhập', busy: busy, onPressed: _signIn),
         TextButton(onPressed: () => context.push('/forgot-password'), child: const Text('Quên mật khẩu?')),
         TextButton(onPressed: () => context.push('/signup'), child: const Text('Chưa có tài khoản? Đăng ký')),
