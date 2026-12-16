@@ -58,6 +58,10 @@ Máy có Docker thì chạy cục bộ: `npx supabase start` rồi `npx supabase
 2. SQL Editor → dán và chạy nội dung `supabase/demo_progress.sql`.
    Chạy lại file này trước khi quay video: ngày trong dữ liệu giả tính theo hôm nay nên streak và biểu đồ luôn đúng.
 
+**Cấu hình đăng nhập** (Supabase dashboard → Authentication, chỉ một người làm):
+- *Email Templates → Reset Password*: thay liên kết bằng mã, ví dụ `<p>Mã đặt lại mật khẩu EWU: <b>{{ .Token }}</b></p>`. App đọc mã 6 số này ở màn Quên mật khẩu.
+- *Sign In / Providers → Email*: khi phát triển nên tắt *Confirm email* (email có sẵn của Supabase chỉ gửi vài thư mỗi giờ). Trước khi quay video thì cấu hình SMTP riêng hoặc để tắt.
+
 **Quy ước:** chấm điểm SM-2 Khó = 2, Vừa = 4, Dễ = 5 (cột `review_logs.rating`). Mọi thời điểm lưu `timestamptz` (UTC); chỉ `daily_stats.stat_date` là ngày theo múi giờ người dùng.
 
 ## Cấu trúc thư mục
