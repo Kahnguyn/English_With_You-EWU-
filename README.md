@@ -18,6 +18,7 @@
 | Backend, CSDL, Auth | Supabase (PostgreSQL, RLS, Auth) | Lưu trữ dữ liệu, đăng nhập |
 | State Management | Riverpod | Quản lý trạng thái |
 | Điều hướng | go_router | Điều hướng, chặn màn hình theo vai trò |
+| Phát âm | flutter_tts | Đọc từ và câu ví dụ bằng giọng en-US của máy |
 
 ## Cài đặt và chạy
 
@@ -39,8 +40,10 @@ Toàn bộ bảng, quyền (RLS) và dữ liệu mẫu nằm trong `supabase/`:
 | `migrations/*_content.sql` | Bộ từ, từ vựng, bài ngữ pháp, câu hỏi |
 | `migrations/*_progress.sql` | Thẻ SM-2, nhật ký ôn, lần làm bài, thống kê theo ngày |
 | `migrations/*_api_grants.sql` | Quyền bảng cho người dùng đã đăng nhập (dự án Supabase mới không tự cấp); RLS vẫn quyết định từng dòng |
+| `migrations/*_flashcard_review.sql` | Hàm `record_review` (lưu 1 lượt ôn trong 1 transaction), `start_deck` (bắt đầu học cả bộ, không tạo trùng), trigger tự tạo thẻ ôn cho từ người dùng tự thêm |
 | `seed.sql` | 3 bộ từ × 20 từ, 3 bài ngữ pháp × 8 câu (đủ 3 dạng) |
 | `tests/rls_check.sql` | Kiểm tra RLS: tự tạo 3 user tạm, chạy 15 phép thử, rồi tự xóa |
+| `tests/flashcard_check.sql` | Kiểm tra 3 hàm trên với 2 tài khoản demo, chạy trong transaction rồi rollback |
 | `demo_progress.sql` | Gán quyền admin và tạo tiến độ giả ~9 ngày cho tài khoản demo |
 
 **Dựng dữ liệu lên dự án Supabase chung** (chỉ một người làm, dùng Supabase CLI qua `npx supabase`):
@@ -64,6 +67,23 @@ Máy có Docker thì chạy cục bộ: `npx supabase start` rồi `npx supabase
 - *Sign In / Providers → Email*: khi phát triển nên tắt *Confirm email* (email có sẵn của Supabase chỉ gửi vài thư mỗi giờ). Trước khi quay video thì cấu hình SMTP riêng hoặc để tắt.
 
 **Quy ước:** chấm điểm SM-2 Khó = 2, Vừa = 4, Dễ = 5 (cột `review_logs.rating`). Mọi thời điểm lưu `timestamptz` (UTC); chỉ `daily_stats.stat_date` là ngày theo múi giờ người dùng.
+
+**Flashcard SM-2** (`lib/features/flashcard/domain/sm2.dart`, đã chốt ở Phase 4, đổi về sau sẽ lệch dữ liệu đã lưu):
+- Khó = 2 tính là quên: `repetitions` về 0, ngày mai gặp lại, ease giảm 0,32. Vừa = 4: ease giữ nguyên. Dễ = 5: ease +0,1. Ease không xuống dưới 1,3.
+- Khoảng cách: lần đúng đầu tiên Vừa = 1 ngày, **Dễ = 3 ngày**; lần thứ hai 6 ngày; sau đó `khoảng cách cũ × ease` (làm tròn).
+- `due_at` = 00:00 (giờ người dùng) của ngày ôn lại; "đến hạn hôm nay" = `due_at` trước 00:00 ngày mai (`endOfStudyDay()`).
+- Tối đa `newCardsPerDay = 10` thẻ mới mỗi ngày học. "Từ đã thuộc" chỉ có một định nghĩa: `isMastered()` (`interval_days >= 21`).
+- Ghi kết quả ôn chỉ qua RPC `record_review` (một transaction: thẻ + nhật ký + `daily_stats`).
+
+**Build Android trên máy có đường dẫn tiếng Việt có dấu** (thư mục `Môn Thiết bị di động`, tên user `Kha Nguyễn`): Gradle/Java báo `Could not find or load main class org.gradle.wrapper.GradleWrapperMain` rồi `Unable to establish loopback connection`. Cách đã chạy được (PowerShell):
+
+```powershell
+subst W: "E:\Môn Thiết bị di động\EWU\nhom4_ewu"
+```
+```powershell
+cd W:\; New-Item -ItemType Directory -Force E:\DevCache\tmp; $env:TEMP='E:\DevCache\tmp'; $env:TMP='E:\DevCache\tmp'; $env:GRADLE_OPTS='-Djdk.net.unixdomain.tmpdir=E:\DevCache\tmp -Djava.io.tmpdir=E:\DevCache\tmp -Dorg.gradle.project.kotlin.incremental=false'; flutter run --dart-define-from-file=env.json
+```
+Xong thì gỡ ổ ảo bằng `subst W: /d`. Gặp `Could not close incremental caches` thì xóa thư mục `build\<plugin>\kotlin` rồi chạy lại. Cách gọn hơn: chép dự án sang đường dẫn không dấu (vd `E:\ewu\nhom4_ewu`).
 
 ## Cấu trúc thư mục
 
