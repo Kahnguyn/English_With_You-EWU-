@@ -6,6 +6,8 @@ import 'package:nhom4_ewu/features/account/data/profile_repository.dart';
 import 'package:nhom4_ewu/features/account/providers/profile_provider.dart';
 import 'package:nhom4_ewu/features/flashcard/data/flashcard_repository.dart';
 import 'package:nhom4_ewu/features/flashcard/providers/flashcard_providers.dart';
+import 'package:nhom4_ewu/features/grammar/data/grammar_repository.dart';
+import 'package:nhom4_ewu/features/grammar/providers/grammar_providers.dart';
 import 'package:nhom4_ewu/features/progress/domain/streak.dart';
 import 'package:nhom4_ewu/features/progress/presentation/progress_screen.dart';
 import 'package:nhom4_ewu/features/progress/providers/dashboard_providers.dart';
@@ -35,6 +37,10 @@ Future<void> _pump(WidgetTester tester, Widget screen, {required Future<Dashboar
       decksProvider.overrideWith((ref) => const [
         DeckSummary(id: 'd1', title: 'Daily Life', wordCount: 20, cardCount: 14, dueCount: 10),
       ]),
+      grammarLessonsProvider.overrideWith((ref) => const [
+        GrammarLesson(id: 'l1', title: 'Present Simple – Hiện tại đơn', content: '', exerciseCount: 8, doneCount: 8),
+        GrammarLesson(id: 'l2', title: 'Past Simple – Quá khứ đơn', content: '', exerciseCount: 8, doneCount: 3, correctCount: 2),
+      ]),
     ],
     child: MaterialApp(home: screen),
   ));
@@ -49,7 +55,10 @@ void main() {
     expect(find.text('Học hôm nay để giữ chuỗi ngày học.'), findsOneWidget);
     expect(find.text('10 thẻ cần ôn hôm nay'), findsOneWidget);
     expect(find.text('Bắt đầu học'), findsOneWidget);
-    expect(find.text('Bài ngữ pháp gợi ý'), findsOneWidget);
+    // Bài 1 đã làm hết nên gợi ý bài 2, kèm tiến độ.
+    expect(find.text('Bài ngữ pháp hôm nay'), findsOneWidget);
+    expect(find.text('Past Simple – Quá khứ đơn'), findsOneWidget);
+    expect(find.text('Đã làm 3/8 câu · đúng 2'), findsOneWidget);
   });
 
   testWidgets('Hôm nay: người mới thấy streak 0', (tester) async {

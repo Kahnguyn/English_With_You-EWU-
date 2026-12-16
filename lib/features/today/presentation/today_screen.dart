@@ -6,6 +6,9 @@ import '../../../core/widgets/async_view.dart';
 import '../../account/providers/profile_provider.dart';
 import '../../flashcard/data/flashcard_repository.dart';
 import '../../flashcard/providers/flashcard_providers.dart';
+import '../../grammar/data/grammar_repository.dart';
+import '../../grammar/presentation/grammar_screen.dart';
+import '../../grammar/providers/grammar_providers.dart';
 import '../../progress/domain/streak.dart';
 import '../../progress/providers/dashboard_providers.dart';
 
@@ -21,6 +24,7 @@ class TodayScreen extends ConsumerWidget {
     void reload() {
       ref.invalidate(dashboardProvider);
       ref.invalidate(decksProvider);
+      ref.invalidate(grammarLessonsProvider);
     }
 
     return Scaffold(
@@ -31,7 +35,11 @@ class TodayScreen extends ConsumerWidget {
         builder: (d) => RefreshIndicator(
           onRefresh: () async {
             reload();
-            await Future.wait([ref.read(dashboardProvider.future), ref.read(decksProvider.future)]);
+            await Future.wait([
+              ref.read(dashboardProvider.future),
+              ref.read(decksProvider.future),
+              ref.read(grammarLessonsProvider.future),
+            ]);
           },
           child: ListView(
             padding: const EdgeInsets.all(16),
@@ -45,16 +53,7 @@ class TodayScreen extends ConsumerWidget {
               const SizedBox(height: 12),
               const _ReviewCard(),
               const SizedBox(height: 12),
-              // Chỗ để sẵn: Phase 6 thay bằng bài ngữ pháp gợi ý thật.
-              Card(
-                child: ListTile(
-                  leading: const Icon(Icons.menu_book),
-                  title: const Text('Bài ngữ pháp gợi ý'),
-                  subtitle: const Text('Sắp có. Tạm thời chọn bài ở tab Ngữ pháp.'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => context.go('/grammar'),
-                ),
-              ),
+              const _GrammarCard(),
             ],
           ),
         ),
@@ -158,5 +157,53 @@ class _ReviewCard extends ConsumerWidget {
         ),
       ),
     );
+  }
+}
+
+/// Bài ngữ pháp hôm nay = nextLesson(): bài đầu tiên chưa làm xong.
+class _GrammarCard extends ConsumerWidget {
+  const _GrammarCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    return ref.watch(grammarLessonsProvider).when(
+          loading: () => const Card(child: Padding(padding: EdgeInsets.all(16), child: LinearProgressIndicator())),
+          error: (_, _) => Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  const Expanded(child: Text('Không tải được bài ngữ pháp.')),
+                  TextButton(onPressed: () => ref.invalidate(grammarLessonsProvider), child: const Text('Thử lại')),
+                ],
+              ),
+            ),
+          ),
+          data: (lessons) {
+            final next = nextLesson(lessons);
+            if (next != null) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(left: 4, bottom: 4),
+                    child: Text('Bài ngữ pháp hôm nay', style: theme.textTheme.titleMedium),
+                  ),
+                  LessonTile(lesson: next),
+                ],
+              );
+            }
+            return Card(
+              child: ListTile(
+                leading: const Icon(Icons.menu_book),
+                title: Text(lessons.isEmpty ? 'Chưa có bài ngữ pháp' : 'Bạn đã làm hết các bài ngữ pháp'),
+                subtitle: lessons.isEmpty ? null : const Text('Vào tab Ngữ pháp để làm lại bài bất kỳ.'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.go('/grammar'),
+              ),
+            );
+          },
+        );
   }
 }

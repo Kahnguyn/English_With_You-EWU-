@@ -93,7 +93,11 @@ insert into public.grammar_lessons (id, title, level, summary, content, sort_ord
 - Nghi vấn: Do/Does + S + V?
 
 ## Lưu ý
-Ngôi thứ ba số ít (he, she, it) thêm -s/-es: *She works*, *He watches*.', 1),
+Ngôi thứ ba số ít (he, she, it) thêm -s/-es: *She works*, *He watches*.
+
+## Nguồn tham khảo
+- British Council LearnEnglish – Grammar: Present simple
+- Cambridge Dictionary – Grammar: Present simple (I work)', 1),
 
 ('22222222-0000-0000-0000-000000000002', 'Past Simple – Quá khứ đơn', 'A2', 'Hành động đã xảy ra và kết thúc',
 '## Cách dùng
@@ -105,7 +109,11 @@ Hành động đã xảy ra và kết thúc trong quá khứ, thường đi vớ
 - Nghi vấn: Did + S + V?
 
 ## Lưu ý
-Sau did/didn''t, động từ trở về nguyên mẫu: *Did you go?* (không phải *Did you went?*).', 2),
+Sau did/didn''t, động từ trở về nguyên mẫu: *Did you go?* (không phải *Did you went?*).
+
+## Nguồn tham khảo
+- British Council LearnEnglish – Grammar: Past simple
+- Cambridge Dictionary – Grammar: Past simple (I worked)', 2),
 
 ('22222222-0000-0000-0000-000000000003', 'Comparatives – So sánh hơn', 'A2', 'So sánh hai người, hai vật',
 '## Cấu trúc
@@ -117,7 +125,11 @@ good → better, bad → worse, far → farther/further
 
 ## Lưu ý
 - Tận cùng bằng -y đổi thành -ier: *happy → happier*
-- Một nguyên âm + một phụ âm thì gấp đôi phụ âm: *big → bigger*', 3);
+- Một nguyên âm + một phụ âm thì gấp đôi phụ âm: *big → bigger*
+
+## Nguồn tham khảo
+- British Council LearnEnglish – Grammar: Comparative and superlative adjectives
+- Cambridge Dictionary – Grammar: Comparison: adjectives (bigger, biggest, more interesting)', 3);
 
 insert into public.grammar_exercises (lesson_id, type, prompt, payload, sort_order) values
 ('22222222-0000-0000-0000-000000000001', 'fill_blank', 'She ___ (go) to school by bike.',
@@ -127,7 +139,7 @@ insert into public.grammar_exercises (lesson_id, type, prompt, payload, sort_ord
 ('22222222-0000-0000-0000-000000000001', 'multiple_choice', '___ your brother play football?',
  '{"options": ["Do", "Does", "Is"], "accepted": ["Does"], "explanation": "Câu hỏi với ngôi thứ ba số ít (your brother) dùng Does + động từ nguyên mẫu."}', 3),
 ('22222222-0000-0000-0000-000000000001', 'reorder', 'Sắp xếp thành câu đúng',
- '{"tokens": ["every", "I", "morning", "coffee", "drink"], "accepted": ["I drink coffee every morning"], "explanation": "Trật tự câu: Chủ ngữ + động từ + tân ngữ + trạng từ thời gian."}', 4),
+ '{"tokens": ["every", "I", "morning", "coffee", "drink"], "accepted": ["I drink coffee every morning", "Every morning I drink coffee"], "explanation": "Trật tự câu: Chủ ngữ + động từ + tân ngữ + trạng từ thời gian."}', 4),
 ('22222222-0000-0000-0000-000000000001', 'fill_blank', 'Water ___ (boil) at 100 degrees Celsius.',
  '{"accepted": ["boils"], "explanation": "Sự thật hiển nhiên dùng hiện tại đơn; \"Water\" là danh từ không đếm được nên động từ thêm -s."}', 5),
 
@@ -138,7 +150,7 @@ insert into public.grammar_exercises (lesson_id, type, prompt, payload, sort_ord
 ('22222222-0000-0000-0000-000000000002', 'multiple_choice', 'Did you ___ the movie last night?',
  '{"options": ["watch", "watched", "watching"], "accepted": ["watch"], "explanation": "Sau Did, động từ ở dạng nguyên mẫu."}', 3),
 ('22222222-0000-0000-0000-000000000002', 'reorder', 'Sắp xếp thành câu đúng',
- '{"tokens": ["didn''t", "She", "breakfast", "eat", "yesterday"], "accepted": ["She didn''t eat breakfast yesterday", "She did not eat breakfast yesterday"], "explanation": "Phủ định quá khứ đơn: S + didn''t + động từ nguyên mẫu."}', 4),
+ '{"tokens": ["didn''t", "She", "breakfast", "eat", "yesterday"], "accepted": ["She didn''t eat breakfast yesterday", "She did not eat breakfast yesterday", "Yesterday she didn''t eat breakfast"], "explanation": "Phủ định quá khứ đơn: S + didn''t + động từ nguyên mẫu."}', 4),
 ('22222222-0000-0000-0000-000000000002', 'fill_blank', 'He ___ (buy) a new phone yesterday.',
  '{"accepted": ["bought"], "explanation": "buy là động từ bất quy tắc: buy → bought."}', 5),
 
@@ -149,7 +161,7 @@ insert into public.grammar_exercises (lesson_id, type, prompt, payload, sort_ord
 ('22222222-0000-0000-0000-000000000003', 'multiple_choice', 'Her English is ___ than mine.',
  '{"options": ["gooder", "better", "more good"], "accepted": ["better"], "explanation": "good là tính từ bất quy tắc: good → better."}', 3),
 ('22222222-0000-0000-0000-000000000003', 'reorder', 'Sắp xếp thành câu đúng',
- '{"tokens": ["hotter", "The", "is", "than", "today", "weather", "yesterday"], "accepted": ["The weather today is hotter than yesterday"], "explanation": "S + be + tính từ-er + than + đối tượng so sánh."}', 4),
+ '{"tokens": ["hotter", "The", "is", "than", "today", "weather", "yesterday"], "accepted": ["The weather today is hotter than yesterday", "Today the weather is hotter than yesterday"], "explanation": "S + be + tính từ-er + than + đối tượng so sánh."}', 4),
 ('22222222-0000-0000-0000-000000000003', 'fill_blank', 'She feels ___ (happy) today than yesterday.',
  '{"accepted": ["happier"], "explanation": "Tính từ tận cùng bằng -y: bỏ y, thêm -ier: happy → happier."}', 5);
 
@@ -158,7 +170,7 @@ insert into public.grammar_exercises (lesson_id, type, prompt, payload, sort_ord
 ('22222222-0000-0000-0000-000000000001', 'multiple_choice', 'My father ___ coffee every morning.',
  '{"options": ["drink", "drinks", "drinking"], "accepted": ["drinks"], "explanation": "\"My father\" là ngôi thứ ba số ít nên động từ thêm -s: drink → drinks."}', 6),
 ('22222222-0000-0000-0000-000000000001', 'reorder', 'Sắp xếp thành câu đúng',
- '{"tokens": ["not", "He", "on", "work", "does", "Sundays"], "accepted": ["He does not work on Sundays"], "explanation": "Phủ định hiện tại đơn với ngôi thứ ba số ít: S + does not + động từ nguyên mẫu."}', 7),
+ '{"tokens": ["not", "He", "on", "work", "does", "Sundays"], "accepted": ["He does not work on Sundays", "On Sundays he does not work"], "explanation": "Phủ định hiện tại đơn với ngôi thứ ba số ít: S + does not + động từ nguyên mẫu."}', 7),
 ('22222222-0000-0000-0000-000000000001', 'fill_blank', '___ (you/live) near here?',
  '{"accepted": ["Do you live"], "explanation": "Câu hỏi với chủ ngữ \"you\": Do + S + động từ nguyên mẫu?"}', 8),
 
@@ -174,4 +186,4 @@ insert into public.grammar_exercises (lesson_id, type, prompt, payload, sort_ord
 ('22222222-0000-0000-0000-000000000003', 'fill_blank', 'This road is ___ (bad) than the old one.',
  '{"accepted": ["worse"], "explanation": "bad là tính từ bất quy tắc: bad → worse."}', 7),
 ('22222222-0000-0000-0000-000000000003', 'reorder', 'Sắp xếp thành câu đúng',
- '{"tokens": ["expensive", "This", "than", "phone", "more", "is", "that", "one"], "accepted": ["This phone is more expensive than that one"], "explanation": "Tính từ dài: S + be + more + tính từ + than + đối tượng so sánh."}', 8);
+ '{"tokens": ["expensive", "This", "than", "phone", "more", "is", "that", "one"], "accepted": ["This phone is more expensive than that one", "That phone is more expensive than this one", "That one is more expensive than this phone"], "explanation": "Tính từ dài: S + be + more + tính từ + than + đối tượng so sánh."}', 8);
