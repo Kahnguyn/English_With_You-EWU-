@@ -8,6 +8,8 @@ import 'package:nhom4_ewu/features/account/providers/profile_provider.dart';
 import 'package:nhom4_ewu/features/auth/providers/auth_providers.dart';
 import 'package:nhom4_ewu/features/flashcard/data/flashcard_repository.dart';
 import 'package:nhom4_ewu/features/flashcard/providers/flashcard_providers.dart';
+import 'package:nhom4_ewu/features/progress/domain/streak.dart';
+import 'package:nhom4_ewu/features/progress/providers/dashboard_providers.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class _FixedSession extends SessionNotifier {
@@ -33,6 +35,11 @@ Future<ProviderContainer> _pumpApp(WidgetTester tester, {required bool signedIn,
         DeckSummary(id: myCardsDeckId, title: 'Thẻ của tôi', wordCount: 0, cardCount: 0, dueCount: 0),
         DeckSummary(id: 'd1', title: 'Daily Life', wordCount: 20, cardCount: 20, dueCount: 4),
       ]),
+      dashboardProvider.overrideWith((ref) => Dashboard(
+            stats: [DailyStat(day: DateTime.utc(2026, 12, 15), cardsReviewed: 5, studyMs: 60000)],
+            masteredCount: 2,
+            today: DateTime.utc(2026, 12, 16),
+          )),
     ],
     child: const EwuApp(),
   ));
@@ -56,16 +63,16 @@ void main() {
     await _pumpApp(tester, signedIn: true);
 
     expect(find.byType(NavigationDestination), findsNWidgets(5));
-    expect(find.text('Hôm nay – đang xây dựng'), findsOneWidget);
+    expect(find.text('Xin chào, An!'), findsOneWidget);
 
-    for (final (icon, label) in [
-      (Icons.menu_book, 'Ngữ pháp'),
-      (Icons.insights, 'Tiến độ'),
-    ]) {
-      await tester.tap(find.byIcon(icon));
-      await tester.pumpAndSettle();
-      expect(find.text('$label – đang xây dựng'), findsOneWidget);
-    }
+    // Tap theo nhãn tab: icon menu_book còn nằm ở thẻ "Bài ngữ pháp gợi ý" của tab Hôm nay.
+    await tester.tap(find.text('Ngữ pháp'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ngữ pháp – đang xây dựng'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.insights));
+    await tester.pumpAndSettle();
+    expect(find.text('Streak hiện tại'), findsOneWidget);
 
     await tester.tap(find.byIcon(Icons.style));
     await tester.pumpAndSettle();
