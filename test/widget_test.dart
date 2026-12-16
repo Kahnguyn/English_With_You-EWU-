@@ -6,6 +6,8 @@ import 'package:nhom4_ewu/core/router/app_router.dart';
 import 'package:nhom4_ewu/features/account/data/profile_repository.dart';
 import 'package:nhom4_ewu/features/account/providers/profile_provider.dart';
 import 'package:nhom4_ewu/features/auth/providers/auth_providers.dart';
+import 'package:nhom4_ewu/features/flashcard/data/flashcard_repository.dart';
+import 'package:nhom4_ewu/features/flashcard/providers/flashcard_providers.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class _FixedSession extends SessionNotifier {
@@ -27,6 +29,10 @@ Future<ProviderContainer> _pumpApp(WidgetTester tester, {required bool signedIn,
     overrides: [
       sessionProvider.overrideWith(() => _FixedSession(signedIn ? _session() : null)),
       profileProvider.overrideWith((ref) => signedIn ? Profile(id: 'u1', displayName: 'An', role: role) : null),
+      decksProvider.overrideWith((ref) => const [
+        DeckSummary(id: myCardsDeckId, title: 'Thẻ của tôi', wordCount: 0, cardCount: 0, dueCount: 0),
+        DeckSummary(id: 'd1', title: 'Daily Life', wordCount: 20, cardCount: 20, dueCount: 4),
+      ]),
     ],
     child: const EwuApp(),
   ));
@@ -53,7 +59,6 @@ void main() {
     expect(find.text('Hôm nay – đang xây dựng'), findsOneWidget);
 
     for (final (icon, label) in [
-      (Icons.style, 'Từ vựng'),
       (Icons.menu_book, 'Ngữ pháp'),
       (Icons.insights, 'Tiến độ'),
     ]) {
@@ -61,6 +66,12 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('$label – đang xây dựng'), findsOneWidget);
     }
+
+    await tester.tap(find.byIcon(Icons.style));
+    await tester.pumpAndSettle();
+    expect(find.text('Daily Life'), findsOneWidget);
+    expect(find.text('20 từ · 4 thẻ đến hạn'), findsOneWidget);
+    expect(find.text('Ôn tất cả thẻ đến hạn (4)'), findsOneWidget);
 
     await tester.tap(find.byIcon(Icons.person));
     await tester.pumpAndSettle();
