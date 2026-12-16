@@ -26,8 +26,8 @@ begin
 
   -- Setup as postgres. The on_auth_user_created trigger creates the 3 profiles.
   insert into auth.users (id, instance_id, aud, role, email, encrypted_password, raw_user_meta_data, raw_app_meta_data, created_at, updated_at, email_confirmed_at)
-  select id, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
-         'rls-check-' || id || '@test.invalid', '', jsonb_build_object('display_name', name), '{}', now(), now(), now()
+  select id, '00000000-0000-0000-0000-000000000000'::uuid, 'authenticated', 'authenticated',
+         'rls-check-' || id || '@test.invalid', '', jsonb_build_object('display_name', name), '{}'::jsonb, now(), now(), now()
   from (values (a, 'RLS A'), (b, 'RLS B'), (adm, 'RLS Admin')) as u(id, name);
   update public.profiles set role = 'admin' where id = adm;
   insert into public.daily_stats (user_id, stat_date, cards_reviewed) values (a, current_date, 1), (b, current_date, 2);
@@ -38,68 +38,76 @@ begin
   execute 'set local role authenticated';
 
   select count(*) into cnt from public.daily_stats where user_id = a;
-  names := names || 'A đọc được tiến độ của chính mình'; oks := oks || (cnt = 1); notes := notes || format('rows=%s', cnt);
+  names := array_append(names, 'A đọc được tiến độ của chính mình'); oks := oks || (cnt = 1); notes := notes || format('rows=%s', cnt);
 
   select count(*) into cnt from public.daily_stats where user_id = b;
-  names := names || 'A không đọc được daily_stats của B'; oks := oks || (cnt = 0); notes := notes || format('rows=%s', cnt);
+  names := array_append(names, 'A không đọc được daily_stats của B'); oks := oks || (cnt = 0); notes := notes || format('rows=%s', cnt);
 
   select count(*) into cnt from public.user_cards where user_id = b;
-  names := names || 'A không đọc được user_cards của B'; oks := oks || (cnt = 0); notes := notes || format('rows=%s', cnt);
+  names := array_append(names, 'A không đọc được user_cards của B'); oks := oks || (cnt = 0); notes := notes || format('rows=%s', cnt);
 
   select count(*) into cnt from public.profiles where id = b;
-  names := names || 'A không đọc được hồ sơ của B'; oks := oks || (cnt = 0); notes := notes || format('rows=%s', cnt);
+  names := array_append(names, 'A không đọc được hồ sơ của B'); oks := oks || (cnt = 0); notes := notes || format('rows=%s', cnt);
 
   begin
     insert into public.daily_stats (user_id, stat_date) values (b, current_date - 1);
-    names := names || 'A không ghi được tiến độ cho B'; oks := oks || false; notes := notes || 'insert succeeded';
+    names := array_append(names, 'A không ghi được tiến độ cho B'); oks := oks || false; notes := array_append(notes, 'insert succeeded');
   exception when insufficient_privilege then
-    names := names || 'A không ghi được tiến độ cho B'; oks := oks || true; notes := notes || sqlerrm;
+    names := array_append(names, 'A không ghi được tiến độ cho B'); oks := oks || true; notes := notes || sqlerrm;
   end;
 
   update public.words set term = term where id = shared_word;
   get diagnostics cnt = row_count;
-  names := names || 'Người học không sửa được từ chung'; oks := oks || (cnt = 0); notes := notes || format('rows updated=%s', cnt);
+  names := array_append(names, 'Người học không sửa được từ chung'); oks := oks || (cnt = 0); notes := notes || format('rows updated=%s', cnt);
 
   begin
     insert into public.words (deck_id, term) values (shared_deck, 'rls-check-shared');
-    names := names || 'Người học không thêm được từ chung'; oks := oks || false; notes := notes || 'insert succeeded';
+    names := array_append(names, 'Người học không thêm được từ chung'); oks := oks || false; notes := array_append(notes, 'insert succeeded');
   exception when insufficient_privilege then
-    names := names || 'Người học không thêm được từ chung'; oks := oks || true; notes := notes || sqlerrm;
+    names := array_append(names, 'Người học không thêm được từ chung'); oks := oks || true; notes := notes || sqlerrm;
   end;
 
   update public.grammar_lessons set title = title where id = shared_lesson;
   get diagnostics cnt = row_count;
-  names := names || 'Người học không sửa được bài ngữ pháp'; oks := oks || (cnt = 0); notes := notes || format('rows updated=%s', cnt);
+  names := array_append(names, 'Người học không sửa được bài ngữ pháp'); oks := oks || (cnt = 0); notes := notes || format('rows updated=%s', cnt);
 
   begin
     update public.profiles set role = 'admin' where id = a;
-    names := names || 'Người học không tự nâng role'; oks := oks || false; notes := notes || 'update succeeded';
+    names := array_append(names, 'Người học không tự nâng role'); oks := oks || false; notes := array_append(notes, 'update succeeded');
   exception when insufficient_privilege then
-    names := names || 'Người học không tự nâng role'; oks := oks || true; notes := notes || sqlerrm;
+    names := array_append(names, 'Người học không tự nâng role'); oks := oks || true; notes := notes || sqlerrm;
   end;
 
   begin
     insert into public.words (owner_id, term, meaning_vi) values (a, 'rls-check-own', 'thẻ riêng');
-    names := names || 'Người học tạo được thẻ riêng'; oks := oks || true; notes := notes || 'insert ok';
+    names := array_append(names, 'Người học tạo được thẻ riêng'); oks := oks || true; notes := array_append(notes, 'insert ok');
   exception when others then
-    names := names || 'Người học tạo được thẻ riêng'; oks := oks || false; notes := notes || sqlerrm;
+    names := array_append(names, 'Người học tạo được thẻ riêng'); oks := oks || false; notes := notes || sqlerrm;
+  end;
+
+  begin -- identity column: also proves no extra sequence grant is needed
+    insert into public.exercise_attempts (user_id, exercise_id, answer, is_correct)
+    values (a, (select id from public.grammar_exercises limit 1), 'x', false);
+    names := array_append(names, 'A ghi được lần làm bài của mình'); oks := oks || true; notes := array_append(notes, 'insert ok');
+  exception when others then
+    names := array_append(names, 'A ghi được lần làm bài của mình'); oks := oks || false; notes := notes || sqlerrm;
   end;
 
   -- ===== as learner B =====
   perform set_config('request.jwt.claims', json_build_object('sub', b, 'role', 'authenticated')::text, true);
 
   select count(*) into cnt from public.words where owner_id = a;
-  names := names || 'B không thấy thẻ riêng của A'; oks := oks || (cnt = 0); notes := notes || format('rows=%s', cnt);
+  names := array_append(names, 'B không thấy thẻ riêng của A'); oks := oks || (cnt = 0); notes := notes || format('rows=%s', cnt);
 
   -- ===== as admin =====
   perform set_config('request.jwt.claims', json_build_object('sub', adm, 'role', 'authenticated')::text, true);
 
   update public.words set term = term where id = shared_word; -- no-op change, real row untouched
   get diagnostics cnt = row_count;
-  names := names || 'Admin sửa được từ chung'; oks := oks || (cnt = 1); notes := notes || format('rows updated=%s', cnt);
+  names := array_append(names, 'Admin sửa được từ chung'); oks := oks || (cnt = 1); notes := notes || format('rows updated=%s', cnt);
 
   select count(*) into cnt from public.profiles where id in (a, b);
-  names := names || 'Admin đọc được hồ sơ mọi người'; oks := oks || (cnt = 2); notes := notes || format('rows=%s', cnt);
+  names := array_append(names, 'Admin đọc được hồ sơ mọi người'); oks := oks || (cnt = 2); notes := notes || format('rows=%s', cnt);
 
   -- ===== not signed in =====
   execute 'reset role';
@@ -107,9 +115,9 @@ begin
   execute 'set local role anon';
   begin
     select count(*) into cnt from public.words;
-    names := names || 'Chưa đăng nhập không đọc được nội dung'; oks := oks || (cnt = 0); notes := notes || format('rows=%s', cnt);
+    names := array_append(names, 'Chưa đăng nhập không đọc được nội dung'); oks := oks || (cnt = 0); notes := notes || format('rows=%s', cnt);
   exception when insufficient_privilege then
-    names := names || 'Chưa đăng nhập không đọc được nội dung'; oks := oks || true; notes := notes || sqlerrm;
+    names := array_append(names, 'Chưa đăng nhập không đọc được nội dung'); oks := oks || true; notes := notes || sqlerrm;
   end;
 
   -- ===== back to postgres: clean up and write results =====

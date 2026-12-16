@@ -51,8 +51,8 @@ begin
   insert into public.daily_stats (user_id, stat_date, cards_reviewed, exercises_done, correct_answers, study_ms, xp)
   select learner, today - i,
     8 + (i * 3) % 9,
-    case when i = 2 then 5 else 0 end,
-    case when i = 2 then 5 else 0 end,
+    case when i = 2 then 8 else 0 end,
+    case when i = 2 then 8 else 0 end,
     (5 + (i * 7) % 11) * 60000,
     (8 + (i * 3) % 9) * 10 + case when i = 2 then 100 else 0 end
   from generate_series(1, 9) as i
