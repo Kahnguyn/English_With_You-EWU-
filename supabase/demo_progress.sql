@@ -42,6 +42,11 @@ begin
   select learner, id, 4, greatest(interval_days - 2, 0), interval_days, 6000, now() - interval '1 day'
   from public.user_cards where user_id = learner and repetitions > 0;
 
+  -- The learner's own cards ("Thẻ của tôi") lost their user_cards above: put them back as new cards.
+  insert into public.user_cards (user_id, word_id)
+  select learner, id from public.words where owner_id = learner
+  on conflict (user_id, word_id) do nothing;
+
   -- Lesson 1 done 2 days ago, all correct.
   insert into public.exercise_attempts (user_id, exercise_id, answer, is_correct, duration_ms, attempted_at)
   select learner, id, payload -> 'accepted' ->> 0, true, 15000, now() - interval '2 days'
