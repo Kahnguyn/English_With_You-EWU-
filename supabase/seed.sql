@@ -1,4 +1,4 @@
--- Shared content for every environment: 3 vocabulary decks (20 words each) and 3 grammar lessons.
+-- Shared content for every environment: 3 vocabulary decks (20 words each) and 3 grammar lessons (8 exercises each).
 -- Fixed ids so demo_progress.sql can reference them.
 -- Demo accounts and their fake progress are NOT here (they need passwords): see supabase/demo_progress.sql.
 
@@ -152,3 +152,26 @@ insert into public.grammar_exercises (lesson_id, type, prompt, payload, sort_ord
  '{"tokens": ["hotter", "The", "is", "than", "today", "weather", "yesterday"], "accepted": ["The weather today is hotter than yesterday"], "explanation": "S + be + tính từ-er + than + đối tượng so sánh."}', 4),
 ('22222222-0000-0000-0000-000000000003', 'fill_blank', 'She feels ___ (happy) today than yesterday.',
  '{"accepted": ["happier"], "explanation": "Tính từ tận cùng bằng -y: bỏ y, thêm -ier: happy → happier."}', 5);
+
+-- Exercises 6–8 of each lesson (8 per lesson, every type in every lesson).
+insert into public.grammar_exercises (lesson_id, type, prompt, payload, sort_order) values
+('22222222-0000-0000-0000-000000000001', 'multiple_choice', 'My father ___ coffee every morning.',
+ '{"options": ["drink", "drinks", "drinking"], "accepted": ["drinks"], "explanation": "\"My father\" là ngôi thứ ba số ít nên động từ thêm -s: drink → drinks."}', 6),
+('22222222-0000-0000-0000-000000000001', 'reorder', 'Sắp xếp thành câu đúng',
+ '{"tokens": ["not", "He", "on", "work", "does", "Sundays"], "accepted": ["He does not work on Sundays"], "explanation": "Phủ định hiện tại đơn với ngôi thứ ba số ít: S + does not + động từ nguyên mẫu."}', 7),
+('22222222-0000-0000-0000-000000000001', 'fill_blank', '___ (you/live) near here?',
+ '{"accepted": ["Do you live"], "explanation": "Câu hỏi với chủ ngữ \"you\": Do + S + động từ nguyên mẫu?"}', 8),
+
+('22222222-0000-0000-0000-000000000002', 'multiple_choice', 'They ___ at home yesterday evening.',
+ '{"options": ["was", "were", "are"], "accepted": ["were"], "explanation": "Quá khứ của be với chủ ngữ số nhiều \"They\" là were."}', 6),
+('22222222-0000-0000-0000-000000000002', 'fill_blank', 'She ___ (not/call) me last night.',
+ '{"accepted": ["didn''t call", "did not call"], "explanation": "Phủ định quá khứ đơn: did not (didn''t) + động từ nguyên mẫu."}', 7),
+('22222222-0000-0000-0000-000000000002', 'reorder', 'Sắp xếp thành câu đúng',
+ '{"tokens": ["go", "Where", "last", "you", "did", "summer"], "accepted": ["Where did you go last summer"], "explanation": "Câu hỏi có từ để hỏi: Wh- + did + S + động từ nguyên mẫu?"}', 8),
+
+('22222222-0000-0000-0000-000000000003', 'multiple_choice', 'A plane is ___ than a train.',
+ '{"options": ["fast", "faster", "more fast"], "accepted": ["faster"], "explanation": "fast là tính từ ngắn nên thêm -er: fast → faster."}', 6),
+('22222222-0000-0000-0000-000000000003', 'fill_blank', 'This road is ___ (bad) than the old one.',
+ '{"accepted": ["worse"], "explanation": "bad là tính từ bất quy tắc: bad → worse."}', 7),
+('22222222-0000-0000-0000-000000000003', 'reorder', 'Sắp xếp thành câu đúng',
+ '{"tokens": ["expensive", "This", "than", "phone", "more", "is", "that", "one"], "accepted": ["This phone is more expensive than that one"], "explanation": "Tính từ dài: S + be + more + tính từ + than + đối tượng so sánh."}', 8);
