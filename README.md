@@ -19,6 +19,7 @@
 | State Management | Riverpod | Quản lý trạng thái |
 | Điều hướng | go_router | Điều hướng, chặn màn hình theo vai trò |
 | Phát âm | flutter_tts | Đọc từ và câu ví dụ bằng giọng en-US của máy |
+| Biểu đồ | fl_chart | Biểu đồ cột 7 ngày ở tab Tiến độ |
 
 ## Cài đặt và chạy
 

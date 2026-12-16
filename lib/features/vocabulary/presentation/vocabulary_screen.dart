@@ -19,7 +19,7 @@ class VocabularyScreen extends ConsumerWidget {
         value: decks,
         onRetry: () => ref.invalidate(decksProvider),
         builder: (list) {
-          final due = list.fold(0, (sum, d) => sum + d.dueCount);
+          final due = totalDue(list);
           return RefreshIndicator(
             onRefresh: () => ref.refresh(decksProvider.future),
             child: ListView(
