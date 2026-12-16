@@ -14,6 +14,8 @@ import '../../features/flashcard/presentation/card_form_screen.dart';
 import '../../features/flashcard/presentation/my_cards_screen.dart';
 import '../../features/flashcard/presentation/review_screen.dart';
 import '../../features/grammar/presentation/grammar_screen.dart';
+import '../../features/grammar/presentation/lesson_screen.dart';
+import '../../features/grammar/presentation/practice_screen.dart';
 import '../../features/progress/presentation/progress_screen.dart';
 import '../../features/today/presentation/today_screen.dart';
 import '../../features/vocabulary/presentation/vocabulary_screen.dart';
@@ -38,7 +40,15 @@ final List<_Tab> _tabs = [
       ),
     ],
   ),
-  (path: '/grammar', label: 'Ngữ pháp', icon: Icons.menu_book, screen: GrammarScreen(), routes: []),
+  (
+    path: '/grammar',
+    label: 'Ngữ pháp',
+    icon: Icons.menu_book,
+    screen: GrammarScreen(),
+    routes: [
+      GoRoute(path: ':lessonId', builder: (_, state) => LessonScreen(lessonId: state.pathParameters['lessonId']!)),
+    ],
+  ),
   (path: '/progress', label: 'Tiến độ', icon: Icons.insights, screen: ProgressScreen(), routes: []),
   (path: '/account', label: 'Tài khoản', icon: Icons.person, screen: AccountScreen(), routes: []),
 ];
@@ -75,6 +85,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/admin', builder: (_, _) => const AdminScreen()),
       // Full screen (no tab bar). ?deck=<id> | mine; none = every deck.
       GoRoute(path: '/review', builder: (_, state) => ReviewScreen(deckId: state.uri.queryParameters['deck'])),
+      // Full screen: the exercises of one grammar lesson.
+      GoRoute(path: '/practice/:lessonId', builder: (_, state) => PracticeScreen(lessonId: state.pathParameters['lessonId']!)),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => _HomeShell(shell: shell),
         branches: [

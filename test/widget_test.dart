@@ -8,6 +8,8 @@ import 'package:nhom4_ewu/features/account/providers/profile_provider.dart';
 import 'package:nhom4_ewu/features/auth/providers/auth_providers.dart';
 import 'package:nhom4_ewu/features/flashcard/data/flashcard_repository.dart';
 import 'package:nhom4_ewu/features/flashcard/providers/flashcard_providers.dart';
+import 'package:nhom4_ewu/features/grammar/data/grammar_repository.dart';
+import 'package:nhom4_ewu/features/grammar/providers/grammar_providers.dart';
 import 'package:nhom4_ewu/features/progress/domain/streak.dart';
 import 'package:nhom4_ewu/features/progress/providers/dashboard_providers.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -34,6 +36,10 @@ Future<ProviderContainer> _pumpApp(WidgetTester tester, {required bool signedIn,
       decksProvider.overrideWith((ref) => const [
         DeckSummary(id: myCardsDeckId, title: 'Thẻ của tôi', wordCount: 0, cardCount: 0, dueCount: 0),
         DeckSummary(id: 'd1', title: 'Daily Life', wordCount: 20, cardCount: 20, dueCount: 4),
+      ]),
+      grammarLessonsProvider.overrideWith((ref) => const [
+        GrammarLesson(id: 'l1', title: 'Present Simple – Hiện tại đơn', content: '', exerciseCount: 8, doneCount: 8),
+        GrammarLesson(id: 'l2', title: 'Past Simple – Quá khứ đơn', content: '', exerciseCount: 8, doneCount: 3, correctCount: 2),
       ]),
       dashboardProvider.overrideWith((ref) => Dashboard(
             stats: [DailyStat(day: DateTime.utc(2026, 12, 15), cardsReviewed: 5, studyMs: 60000)],
@@ -65,10 +71,10 @@ void main() {
     expect(find.byType(NavigationDestination), findsNWidgets(5));
     expect(find.text('Xin chào, An!'), findsOneWidget);
 
-    // Tap theo nhãn tab: icon menu_book còn nằm ở thẻ "Bài ngữ pháp gợi ý" của tab Hôm nay.
+    // Tap theo nhãn tab: icon menu_book còn nằm ở thẻ bài ngữ pháp của tab Hôm nay.
     await tester.tap(find.text('Ngữ pháp'));
     await tester.pumpAndSettle();
-    expect(find.text('Ngữ pháp – đang xây dựng'), findsOneWidget);
+    expect(find.text('Present Simple – Hiện tại đơn'), findsOneWidget);
 
     await tester.tap(find.byIcon(Icons.insights));
     await tester.pumpAndSettle();
