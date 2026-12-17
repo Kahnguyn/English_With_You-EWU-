@@ -11,27 +11,50 @@ import '../providers/flashcard_providers.dart';
 class MyCardsScreen extends ConsumerWidget {
   const MyCardsScreen({super.key});
 
+  /// Hỏi lại rồi xóa thẻ [word].
   Future<void> _delete(BuildContext context, WidgetRef ref, Word word) async {
-    final ok = await showDialog<bool>(
+    final bool? userAgreed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Xóa thẻ?'),
-        content: Text('Thẻ "${word.term}" và lịch sử ôn của nó sẽ bị xóa, không khôi phục được.'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Hủy')),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Xóa')),
-        ],
-      ),
+      builder: (BuildContext dialogContext) {
+        return AlertDialog(
+          title: const Text('Xóa thẻ?'),
+          content: Text('Thẻ "${word.term}" và lịch sử ôn của nó sẽ bị xóa, không khôi phục được.'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('Hủy'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: const Text('Xóa'),
+            ),
+          ],
+        );
+      },
     );
-    if (ok != true || !context.mounted) return;
-    final messenger = ScaffoldMessenger.of(context);
-    try {
-      await ref.read(flashcardRepositoryProvider).deleteWord(word.id);
-      refreshAfterCardChange(ref);
-      messenger.showSnackBar(SnackBar(content: Text('Đã xóa "${word.term}"')));
-    } catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text('Chưa xóa được: ${flashcardErrorMessage(e)}')));
+
+    // Bấm "Hủy" thì nhận false, bấm ra ngoài hộp thoại thì nhận null. Cả hai đều là không xóa.
+    if (userAgreed != true || !context.mounted) {
+      return;
     }
+
+    // Lấy sẵn trước khi chờ mạng. Trước đây app dùng ref SAU khi chờ: nếu người dùng quay lại
+    // trong lúc đang xóa thì thẻ đã xóa xong mà app lại báo "Chưa xóa được".
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    final ProviderContainer container = ProviderScope.containerOf(context, listen: false);
+    final FlashcardRepository repository = ref.read(flashcardRepositoryProvider);
+
+    try {
+      await repository.deleteWord(word.id);
+    } catch (error) {
+      messenger.showSnackBar(
+        SnackBar(content: Text('Chưa xóa được: ${flashcardErrorMessage(error)}')),
+      );
+      return;
+    }
+
+    refreshAfterCardChange(container);
+    messenger.showSnackBar(SnackBar(content: Text('Đã xóa "${word.term}"')));
   }
 
   @override

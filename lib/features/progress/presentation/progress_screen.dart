@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/widgets/async_view.dart';
+import '../../account/providers/profile_provider.dart';
 import '../domain/streak.dart';
 import '../providers/dashboard_providers.dart';
 
@@ -18,11 +19,17 @@ class ProgressScreen extends ConsumerWidget {
       appBar: AppBar(title: const Text('Tiến độ')),
       body: AsyncView<Dashboard>(
         value: ref.watch(dashboardProvider),
-        onRetry: () => ref.invalidate(dashboardProvider),
+        onRetry: () {
+          reloadProfileIfFailed(ref);
+          ref.invalidate(dashboardProvider);
+        },
         isEmpty: (d) => d.isEmpty,
         emptyText: 'Bạn chưa học buổi nào.\nÔn vài thẻ ở tab Từ vựng để thấy tiến độ ở đây.',
         builder: (d) => RefreshIndicator(
-          onRefresh: () => ref.refresh(dashboardProvider.future),
+          onRefresh: () {
+            reloadProfileIfFailed(ref);
+            return waitForReload(ref.refresh(dashboardProvider.future));
+          },
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [

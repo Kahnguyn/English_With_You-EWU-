@@ -77,37 +77,67 @@ class _PracticeSessionState extends ConsumerState<_PracticeSession> {
     super.dispose();
   }
 
+  /// Bấm "Kiểm tra": chấm câu trả lời, lưu lên máy chủ, rồi hiện đúng hay sai.
   Future<void> _check() async {
-    final answer = _answer.trim();
-    if (answer.isEmpty || _saving) return;
-    final correct = isAnswerCorrect(answer, _exercise.accepted);
-    setState(() => _saving = true);
+    // Nút "Thử lại" trong thông báo lỗi cũng gọi hàm này, và thông báo đó có thể còn hiện
+    // sau khi người dùng đã đóng màn hình. Màn hình đóng rồi thì không làm gì nữa.
+    if (!mounted) {
+      return;
+    }
+
+    final String answer = _answer.trim();
+    if (answer.isEmpty || _saving) {
+      return;
+    }
+
+    final bool isCorrect = isAnswerCorrect(answer, _exercise.accepted);
+    setState(() {
+      _saving = true;
+    });
+
+    // Lấy sẵn trước khi chờ mạng, phòng khi người dùng đóng màn hình trong lúc đang lưu.
+    final ProviderContainer container = ProviderScope.containerOf(context, listen: false);
+    final GrammarRepository repository = ref.read(grammarRepositoryProvider);
+
     try {
-      await ref.read(grammarRepositoryProvider).recordAttempt(
-            exerciseId: _exercise.id,
-            answer: answer,
-            isCorrect: correct,
-            durationMs: min(_questionWatch.elapsedMilliseconds, maxExerciseDurationMs),
-          );
-      refreshAfterExercise(ref);
+      await repository.recordAttempt(
+        exerciseId: _exercise.id,
+        answer: answer,
+        isCorrect: isCorrect,
+        durationMs: min(_questionWatch.elapsedMilliseconds, maxExerciseDurationMs),
+      );
+    } catch (error) {
+      // Lưu không được thì máy chủ chưa ghi gì cả: giữ câu trả lời để người dùng bấm lại.
+      if (!mounted) {
+        return;
+      }
       setState(() {
-        _result = correct;
-        if (correct) _correct++;
         _saving = false;
       });
-    } catch (e) {
-      // Nothing was saved (one transaction on the server): the answer stays, the user can press again.
-      setState(() => _saving = false);
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          // The snackbar covers the "Kiểm tra" button, so it carries its own retry.
-          ..showSnackBar(SnackBar(
-            content: Text('Chưa lưu được: ${grammarErrorMessage(e)}'),
-            action: SnackBarAction(label: 'Thử lại', onPressed: _check),
-          ));
-      }
+      final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+      messenger.hideCurrentSnackBar();
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text('Chưa lưu được: ${grammarErrorMessage(error)}'),
+          // Thông báo che mất nút "Kiểm tra" nên phải có nút thử lại ngay trong thông báo.
+          action: SnackBarAction(label: 'Thử lại', onPressed: _check),
+        ),
+      );
+      return;
     }
+
+    // Đã lưu xong: luôn tải lại số liệu, kể cả khi màn hình đã đóng.
+    refreshAfterExercise(container);
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _result = isCorrect;
+      if (isCorrect) {
+        _correct = _correct + 1;
+      }
+      _saving = false;
+    });
   }
 
   void _next() {

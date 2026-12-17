@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/widgets/async_view.dart';
+import '../../account/providers/profile_provider.dart';
 import '../../flashcard/data/flashcard_repository.dart';
 import '../../flashcard/providers/flashcard_providers.dart';
 
@@ -17,11 +18,17 @@ class VocabularyScreen extends ConsumerWidget {
       appBar: AppBar(title: const Text('Từ vựng')),
       body: AsyncView<List<DeckSummary>>(
         value: decks,
-        onRetry: () => ref.invalidate(decksProvider),
+        onRetry: () {
+          reloadProfileIfFailed(ref);
+          ref.invalidate(decksProvider);
+        },
         builder: (list) {
           final due = totalDue(list);
           return RefreshIndicator(
-            onRefresh: () => ref.refresh(decksProvider.future),
+            onRefresh: () {
+              reloadProfileIfFailed(ref);
+              return waitForReload(ref.refresh(decksProvider.future));
+            },
             child: ListView(
               padding: const EdgeInsets.all(16),
               children: [
@@ -53,18 +60,35 @@ class _DeckTile extends ConsumerStatefulWidget {
 class _DeckTileState extends ConsumerState<_DeckTile> {
   var _starting = false;
 
+  /// Bấm "Học bộ này": tạo thẻ cho mọi từ trong bộ rồi mở màn hình ôn.
   Future<void> _start() async {
-    setState(() => _starting = true);
+    setState(() {
+      _starting = true;
+    });
+
+    // Lấy sẵn trước khi chờ mạng (xem giải thích ở hàm refreshAfterReview).
+    final ProviderContainer container = ProviderScope.containerOf(context, listen: false);
+    final FlashcardRepository repository = ref.read(flashcardRepositoryProvider);
+
     try {
-      await ref.read(flashcardRepositoryProvider).startDeck(widget.deck.id);
-      ref.invalidate(decksProvider);
-      if (mounted) context.push('/review?deck=${widget.deck.id}');
-    } catch (e) {
+      await repository.startDeck(widget.deck.id);
+      container.invalidate(decksProvider);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(flashcardErrorMessage(e))));
+        context.push('/review?deck=${widget.deck.id}');
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(flashcardErrorMessage(error))),
+        );
       }
     } finally {
-      if (mounted) setState(() => _starting = false);
+      // "finally" luôn chạy, dù thành công hay lỗi: tắt vòng xoay trên nút.
+      if (mounted) {
+        setState(() {
+          _starting = false;
+        });
+      }
     }
   }
 
@@ -88,8 +112,8 @@ class _DeckTileState extends ConsumerState<_DeckTile> {
       );
     } else {
       action = FilledButton.tonal(
-        onPressed: deck.dueCount == 0 ? null : () => context.push('/review?deck=${deck.id}'),
-        child: Text(deck.dueCount == 0 ? 'Đã ôn xong' : 'Ôn ngay'),
+        onPressed: deck.dueToday == 0 ? null : () => context.push('/review?deck=${deck.id}'),
+        child: Text(deck.dueToday == 0 ? 'Đã ôn xong' : 'Ôn ngay'),
       );
     }
 
@@ -124,7 +148,7 @@ class _DeckTileState extends ConsumerState<_DeckTile> {
                 runSpacing: 8,
                 children: [
                   Text(
-                    '${deck.wordCount} từ · ${deck.dueCount} thẻ đến hạn',
+                    '${deck.wordCount} từ · ${deck.dueToday} thẻ đến hạn',
                     style: theme.textTheme.bodySmall,
                   ),
                   action,

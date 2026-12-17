@@ -11,22 +11,32 @@ import '../providers/profile_provider.dart';
 class AccountScreen extends ConsumerWidget {
   const AccountScreen({super.key});
 
+  /// Mở hộp thoại sửa tên rồi lưu tên mới.
   Future<void> _editName(BuildContext context, WidgetRef ref, Profile profile) async {
-    final name = await showDialog<String>(
+    final String? newName = await showDialog<String>(
       context: context,
-      builder: (_) => _NameDialog(initial: profile.displayName),
+      builder: (BuildContext dialogContext) => _NameDialog(initial: profile.displayName),
     );
-    if (name == null || name == profile.displayName) return;
-    try {
-      await ref.read(profileRepositoryProvider).updateDisplayName(profile.id, name);
-      ref.invalidate(profileProvider);
-    } catch (_) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Không lưu được tên. Kiểm tra mạng rồi thử lại.')),
-        );
-      }
+
+    // Bấm "Hủy" (null), không đổi gì, hoặc màn hình đã đóng thì thôi.
+    if (newName == null || newName == profile.displayName || !context.mounted) {
+      return;
     }
+
+    // Lấy sẵn trước khi chờ mạng.
+    final ProviderContainer container = ProviderScope.containerOf(context, listen: false);
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    final ProfileRepository repository = ref.read(profileRepositoryProvider);
+
+    try {
+      await repository.updateDisplayName(profile.id, newName);
+    } catch (error) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Không lưu được tên. Kiểm tra mạng rồi thử lại.')),
+      );
+      return;
+    }
+    container.invalidate(profileProvider);
   }
 
   Future<void> _signOut(BuildContext context, WidgetRef ref) async {

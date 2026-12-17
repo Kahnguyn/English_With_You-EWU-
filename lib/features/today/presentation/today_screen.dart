@@ -21,7 +21,9 @@ class TodayScreen extends ConsumerWidget {
     final dashboard = ref.watch(dashboardProvider);
     final name = ref.watch(profileProvider).value?.displayName ?? '';
 
+    // Tải lại mọi số liệu của tab này.
     void reload() {
+      reloadProfileIfFailed(ref);
       ref.invalidate(dashboardProvider);
       ref.invalidate(decksProvider);
       ref.invalidate(grammarLessonsProvider);
@@ -35,11 +37,10 @@ class TodayScreen extends ConsumerWidget {
         builder: (d) => RefreshIndicator(
           onRefresh: () async {
             reload();
-            await Future.wait([
-              ref.read(dashboardProvider.future),
-              ref.read(decksProvider.future),
-              ref.read(grammarLessonsProvider.future),
-            ]);
+            // Chờ cả ba phần tải xong thì vòng xoay mới biến mất.
+            await waitForReload(ref.read(dashboardProvider.future));
+            await waitForReload(ref.read(decksProvider.future));
+            await waitForReload(ref.read(grammarLessonsProvider.future));
           },
           child: ListView(
             padding: const EdgeInsets.all(16),
@@ -120,7 +121,13 @@ class _ReviewCard extends ConsumerWidget {
           error: (_, _) => Row(
             children: [
               const Expanded(child: Text('Không tải được số thẻ cần ôn.')),
-              TextButton(onPressed: () => ref.invalidate(decksProvider), child: const Text('Thử lại')),
+              TextButton(
+                onPressed: () {
+                  reloadProfileIfFailed(ref);
+                  ref.invalidate(decksProvider);
+                },
+                child: const Text('Thử lại'),
+              ),
             ],
           ),
           data: (list) {
