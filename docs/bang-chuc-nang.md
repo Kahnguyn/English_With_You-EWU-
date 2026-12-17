@@ -31,5 +31,8 @@ Cập nhật ngay khi một chức năng xong. Trạng thái chỉ ghi "Hoàn th
 | 25 | Tiến độ | Streak hiện tại, streak dài nhất, số từ đã thuộc, tổng thời gian học | Chưa hoàn thiện | 5 |
 | 26 | Tiến độ | Biểu đồ cột 7 ngày gần đây | Chưa hoàn thiện | 5 |
 | 27 | Toàn app | Báo lỗi và nút "Thử lại" khi mất mạng hoặc máy chủ không trả lời | Chưa hoàn thiện | 7 |
+| 28 | Nhắc học | Bật/tắt nhắc học, chọn giờ; điện thoại nhắc khi còn thẻ cần ôn, chạm vào mở thẳng màn ôn | Chưa hoàn thiện | 8.1 |
+
+**Ghi chú Phase 8.1 (17/12/2026):** chức năng 28 chạy đúng trên máy ảo Android 17; chưa thử trên điện thoại thật.
 
 **Ghi chú Phase 7 (17/12/2026):** chức năng 5, 6, 8, 11–14, 16–27 đã chạy bằng APK release trên máy ảo Android 17, nối tới máy chủ **mô phỏng** dùng migration và dữ liệu mẫu thật của repo. Vẫn để "Chưa hoàn thiện" cho tới khi chạy ổn định trên điện thoại thật với Supabase của nhóm. Riêng 16 mới thử tạo thẻ, chưa thử sửa và xóa; 8 chưa thử sửa tên; chức năng 7, 9, 10, 15 chưa thử trên máy.

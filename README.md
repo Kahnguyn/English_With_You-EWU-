@@ -20,6 +20,7 @@
 | Điều hướng | go_router | Điều hướng, chặn màn hình theo vai trò |
 | Phát âm | flutter_tts | Đọc từ và câu ví dụ bằng giọng en-US của máy |
 | Biểu đồ | fl_chart | Biểu đồ cột 7 ngày ở tab Tiến độ |
+| Thông báo | flutter_local_notifications + timezone | Nhắc học hằng ngày (điện thoại tự nhắc, không cần máy chủ) |
 
 ## Cài đặt và chạy
 
@@ -111,6 +112,12 @@ Máy có Docker thì chạy cục bộ: `npx supabase start` rồi `npx supabase
 - Mỗi câu lưu ngay khi bấm "Kiểm tra" qua RPC `record_exercise_attempt` (một transaction: `exercise_attempts` + `daily_stats.exercises_done/correct_answers/study_ms`), nên làm bài cũng tính vào streak. Mỗi câu tính tối đa 120 s.
 - Một bài "làm xong" khi mọi câu đã được trả lời ít nhất một lần (đúng hay sai). "Bài ngữ pháp hôm nay" chỉ có một định nghĩa: `nextLesson()` = bài đầu tiên (theo `sort_order`) chưa làm xong.
 - Thêm dạng câu hỏi mới: thêm vào `supportedExerciseTypes` và một nhánh trong màn làm bài; không đổi bảng (dạng app chưa biết thì bị bỏ qua chứ không lỗi). Bảng vẫn có `check` 3 dạng, thêm dạng phải có migration nới `check`.
+
+**Nhắc học** (Phase 8.1, `lib/features/reminder/`):
+- Bật/tắt và chọn giờ ở tab Tài khoản. Lưu trên máy và ở `profiles.reminder_time`.
+- `reminderScheduleProvider` tự đặt lại lịch khi mở app, sau mỗi thẻ ôn, khi đổi thẻ hoặc đổi giờ. Hết thẻ đến hạn cả hôm nay và ngày mai thì xóa lịch.
+- Hẹn giờ kiểu không chính xác nên Android có thể báo trễ (tối đa khoảng 1 giờ nếu hẹn xa).
+- Quay video: bản debug có nút "Gửi thử nhắc học sau 10 giây" ở tab Tài khoản khi đang bật nhắc học.
 
 **Build Android trên máy có đường dẫn tiếng Việt có dấu** (thư mục `Môn Thiết bị di động`, tên user `Kha Nguyễn`): Gradle/Java báo `Could not find or load main class org.gradle.wrapper.GradleWrapperMain` rồi `Unable to establish loopback connection`. Cách đã chạy được (PowerShell):
 
