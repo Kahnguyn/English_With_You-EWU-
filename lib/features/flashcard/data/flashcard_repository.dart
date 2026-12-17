@@ -306,6 +306,20 @@ class FlashcardRepository {
         'p_duration_ms': durationMs,
       });
 
+  /// Hỏi máy chủ: lượt ôn vừa rồi đã được lưu chưa?
+  ///
+  /// [dueAt] là ngày ôn kế tiếp mà app đã gửi đi trong lần lưu đó.
+  /// Nếu thẻ trên máy chủ đang mang đúng ngày này thì nghĩa là lần lưu đó đã thành công.
+  Future<bool> wasReviewSaved({required String cardId, required DateTime dueAt}) async {
+    final Map<String, dynamic> row = await _client
+        .from('user_cards')
+        .select('due_at')
+        .eq('id', cardId)
+        .single();
+    final DateTime dueAtOnServer = DateTime.parse(row['due_at'] as String);
+    return dueAtOnServer.isAtSameMomentAs(dueAt);
+  }
+
   Future<List<Word>> fetchMyWords(String userId) async {
     final rows = await _client
         .from('words')

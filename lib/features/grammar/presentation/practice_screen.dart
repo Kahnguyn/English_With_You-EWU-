@@ -107,7 +107,7 @@ class _PracticeSessionState extends ConsumerState<_PracticeSession> {
         durationMs: min(_questionWatch.elapsedMilliseconds, maxExerciseDurationMs),
       );
     } catch (error) {
-      // Lưu không được thì máy chủ chưa ghi gì cả: giữ câu trả lời để người dùng bấm lại.
+      // Giữ câu trả lời để người dùng bấm lại.
       if (!mounted) {
         return;
       }

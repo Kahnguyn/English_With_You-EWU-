@@ -66,6 +66,11 @@ class _ReviewSessionState extends ConsumerState<_ReviewSession> {
   var _flipped = false;
   var _saving = false;
 
+  /// Lần bấm gần nhất của thẻ này mà app chưa chắc máy chủ đã lưu hay chưa.
+  /// Cả hai bằng null khi không có lần nào như vậy.
+  DateTime? _unconfirmedDueAt;
+  ReviewRating? _unconfirmedRating;
+
   bool get _done => _index >= _cards.length;
 
   void _flip() {
@@ -93,15 +98,36 @@ class _ReviewSessionState extends ConsumerState<_ReviewSession> {
     // Thời gian từ lúc thẻ hiện ra tới lúc bấm nút. Cắt ở mức tối đa để thẻ bỏ treo không thành giờ học.
     final int durationMs = min(_cardWatch.elapsedMilliseconds, maxReviewDurationMs);
 
+    // Đánh giá thật sự được lưu. Bình thường chính là nút vừa bấm.
+    ReviewRating savedRating = rating;
+
     try {
-      await repository.recordReview(
-        cardId: card.id,
-        rating: rating,
-        next: next,
-        durationMs: durationMs,
-      );
+      // Bước 1: nếu lần bấm trước báo lỗi thì hỏi lại máy chủ xem lần đó đã lưu chưa.
+      // VÌ SAO? Mạng chậm thì có khi máy chủ đã lưu xong mà câu trả lời không về tới app.
+      // Cứ gửi lại luôn thì một lượt ôn bị tính thành hai.
+      bool previousTrySaved = false;
+      final DateTime? previousDueAt = _unconfirmedDueAt;
+      final ReviewRating? previousRating = _unconfirmedRating;
+      if (previousDueAt != null && previousRating != null) {
+        previousTrySaved = await repository.wasReviewSaved(cardId: card.id, dueAt: previousDueAt);
+        if (previousTrySaved) {
+          savedRating = previousRating;
+        }
+      }
+
+      // Bước 2: chưa lưu thì mới gửi đi. Ghi nhớ lại trước khi gửi, phòng khi lần này cũng lỗi.
+      if (!previousTrySaved) {
+        _unconfirmedDueAt = next.dueAt;
+        _unconfirmedRating = rating;
+        await repository.recordReview(
+          cardId: card.id,
+          rating: rating,
+          next: next,
+          durationMs: durationMs,
+        );
+      }
     } catch (error) {
-      // Lưu không được thì máy chủ chưa ghi gì cả: giữ nguyên thẻ này để người dùng bấm lại.
+      // Chưa chắc đã lưu được: giữ nguyên thẻ này để người dùng bấm lại.
       // Màn hình đã đóng thì không được gọi setState nữa.
       if (!mounted) {
         return;
@@ -127,7 +153,9 @@ class _ReviewSessionState extends ConsumerState<_ReviewSession> {
 
     // Chuyển sang thẻ kế tiếp.
     setState(() {
-      _ratings[rating] = (_ratings[rating] ?? 0) + 1;
+      _ratings[savedRating] = (_ratings[savedRating] ?? 0) + 1;
+      _unconfirmedDueAt = null;
+      _unconfirmedRating = null;
       _index = _index + 1;
       _flipped = false;
       _saving = false;
