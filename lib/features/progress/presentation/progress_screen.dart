@@ -126,11 +126,18 @@ class _WeekChart extends StatelessWidget {
                   titlesData: FlTitlesData(
                     topTitles: const AxisTitles(),
                     rightTitles: const AxisTitles(),
-                    leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: true, reservedSize: 32)),
+                    leftTitles: const AxisTitles(
+                      sideTitles: SideTitles(
+                        showTitles: true,
+                        reservedSize: 32,
+                        // Không ghi số ở đỉnh trục: maxY thường là số lẻ (vd 21.6) và đè lên số 20 ngay dưới nó.
+                        maxIncluded: false,
+                      ),
+                    ),
                     bottomTitles: AxisTitles(
                       sideTitles: SideTitles(
                         showTitles: true,
-                        reservedSize: 24,
+                        reservedSize: 32, // đủ cao để chữ "Nay" không bị cắt chân
                         getTitlesWidget: (value, meta) {
                           final i = value.toInt();
                           return SideTitleWidget(
