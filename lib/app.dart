@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core/router/app_router.dart';
@@ -7,6 +8,8 @@ import 'core/utils/study_day.dart';
 import 'features/account/providers/profile_provider.dart';
 import 'features/flashcard/providers/flashcard_providers.dart';
 import 'features/progress/providers/dashboard_providers.dart';
+import 'features/reminder/data/reminder_notifications.dart';
+import 'features/reminder/providers/reminder_providers.dart';
 
 /// Widget gốc của app.
 class EwuApp extends ConsumerStatefulWidget {
@@ -30,6 +33,30 @@ class _EwuAppState extends ConsumerState<EwuApp> {
       onHide: _rememberHiddenTime,
       onResume: _refreshIfNewStudyDay,
     );
+    _startNotifications();
+  }
+
+  /// Chuẩn bị phần thông báo. Lỗi ở đây chỉ làm mất nhắc học, không được làm hỏng cả app.
+  Future<void> _startNotifications() async {
+    try {
+      await ref.read(reminderNotificationsProvider).start(onTap: _openReview);
+    } catch (error) {
+      debugPrint('Nhắc học: không khởi động được thông báo ($error)');
+    }
+  }
+
+  /// Người dùng chạm vào thông báo nhắc học: mở thẳng màn hình ôn.
+  /// Chưa đăng nhập thì router tự chuyển về màn hình Đăng nhập.
+  void _openReview() {
+    if (!mounted) {
+      return;
+    }
+    final GoRouter router = ref.read(routerProvider);
+    // Đang ôn dở thì thôi, không mở chồng thêm một màn hình ôn nữa.
+    final bool isReviewing = router.state.uri.path == '/review';
+    if (!isReviewing) {
+      router.push('/review');
+    }
   }
 
   @override
@@ -68,6 +95,9 @@ class _EwuAppState extends ConsumerState<EwuApp> {
 
   @override
   Widget build(BuildContext context) {
+    // Giữ cho việc đặt lịch nhắc học luôn chạy ngầm (xem giải thích ở reminderScheduleProvider).
+    ref.listen(reminderScheduleProvider, (previous, next) {});
+
     return MaterialApp.router(
       title: 'EWU',
       debugShowCheckedModeBanner: false,

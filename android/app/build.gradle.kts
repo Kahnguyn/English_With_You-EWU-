@@ -19,10 +19,14 @@ if (hasReleaseKey) {
 
 android {
     namespace = "com.nhom4.ewu"
-    compileSdk = flutter.compileSdkVersion
+    // Gói flutter_local_notifications cần SDK 37, cao hơn mức mặc định của Flutter (36).
+    // Số này chỉ dùng lúc build, không đổi những máy cài được app (xem minSdk).
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
+        // Gói flutter_local_notifications cần dòng này để đặt lịch được trên Android cũ.
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -75,4 +79,9 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    // Đi kèm với isCoreLibraryDesugaringEnabled ở trên.
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bản release tự xóa hình không thấy ai dùng. Hình này chỉ được gọi bằng tên từ code Dart nên phải dặn giữ lại. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_notification" />

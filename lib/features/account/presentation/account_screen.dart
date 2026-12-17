@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/widgets/async_view.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../auth/providers/auth_providers.dart';
+import '../../reminder/presentation/reminder_tile.dart';
 import '../data/profile_repository.dart';
 import '../providers/profile_provider.dart';
 
@@ -89,13 +90,7 @@ class AccountScreen extends ConsumerWidget {
               title: Text(profile.isAdmin ? 'Quản trị viên' : 'Người học'),
               subtitle: const Text('Vai trò'),
             ),
-            // Reminder settings arrive in Phase 8.1.
-            const ListTile(
-              enabled: false,
-              leading: Icon(Icons.notifications_outlined),
-              title: Text('Nhắc học hằng ngày'),
-              subtitle: Text('Sắp có'),
-            ),
+            const ReminderTile(),
             // Only a shortcut: the router and RLS are what block non-admins.
             if (profile.isAdmin)
               ListTile(
