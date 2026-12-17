@@ -182,7 +182,7 @@ class FlashcardRepository {
           .from('decks')
           .select('id, title, description, level, words(count)')
           .isFilter('owner_id', null)
-          .order('sort_order'),
+          .order('sort_order', ascending: true),
       _client.from('words').select('id').eq('owner_id', userId).isFilter('deck_id', null),
       // shortcut: tải mọi thẻ của người dùng (demo khoảng 60 thẻ); quá 1000 thẻ thì phải đếm bằng view SQL,
       // vì Supabase chỉ trả về tối đa 1000 dòng mỗi lần.
@@ -273,7 +273,7 @@ class FlashcardRepository {
     } else if (deckId != null) {
       query = query.eq('words.deck_id', deckId);
     }
-    final rows = await query.order('due_at');
+    final rows = await query.order('due_at', ascending: true);
     return rows.map(ReviewCard.fromJson).toList();
   }
 
