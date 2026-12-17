@@ -61,3 +61,15 @@ class _Message extends StatelessWidget {
     );
   }
 }
+
+/// Dùng khi người dùng kéo màn hình xuống để tải lại: chờ [reload] tải xong rồi mới cho vòng xoay biến mất.
+///
+/// Nếu tải lại bị lỗi (ví dụ mất mạng) thì hàm này bỏ qua lỗi, vì [AsyncView] đã hiện câu báo lỗi
+/// và nút "Thử lại" rồi. Không bỏ qua thì Debug Console sẽ in ra "Unhandled Exception".
+Future<void> waitForReload(Future<Object?> reload) async {
+  try {
+    await reload;
+  } catch (error) {
+    debugPrint('Tải lại bị lỗi: $error');
+  }
+}
