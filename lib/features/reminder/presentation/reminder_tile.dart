@@ -37,6 +37,13 @@ class _ReminderTileState extends ConsumerState<ReminderTile> {
       helpText: 'Chọn giờ nhắc học',
       cancelText: 'Hủy',
       confirmText: 'Chọn',
+      // Luôn dùng kiểu 24 giờ để khớp với dòng "20:00" trên màn hình, kể cả khi máy để kiểu AM/PM.
+      builder: (BuildContext pickerContext, Widget? child) {
+        return MediaQuery(
+          data: MediaQuery.of(pickerContext).copyWith(alwaysUse24HourFormat: true),
+          child: child!,
+        );
+      },
     );
     if (picked == null || !mounted) {
       return;
@@ -153,7 +160,7 @@ class _ReminderTileState extends ConsumerState<ReminderTile> {
           ListTile(
             leading: const Icon(Icons.schedule),
             title: Text(time.toText()),
-            subtitle: const Text('Giờ nhắc. Điện thoại có thể báo trễ vài phút.'),
+            subtitle: const Text('Giờ nhắc. Điện thoại có thể báo trễ để tiết kiệm pin.'),
             trailing: const Icon(Icons.edit_outlined),
             enabled: canChange,
             onTap: () => _pickTime(time),
