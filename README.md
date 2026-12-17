@@ -21,6 +21,9 @@
 | Phát âm | flutter_tts | Đọc từ và câu ví dụ bằng giọng en-US của máy |
 | Biểu đồ | fl_chart | Biểu đồ cột 7 ngày ở tab Tiến độ |
 | Thông báo | flutter_local_notifications + timezone | Nhắc học hằng ngày (điện thoại tự nhắc, không cần máy chủ) |
+| HTTP (từ điển) | dio | Gọi Free Dictionary API (timeout 8 giây) |
+| Audio | just_audio | Phát file âm thanh phát âm từ Free Dictionary API |
+| Mở liên kết ngoài | url_launcher | Mở Cambridge Dictionary trên trình duyệt khi API lỗi/404 |
 
 ## Cài đặt và chạy
 
@@ -72,10 +75,12 @@ Toàn bộ bảng, quyền (RLS) và dữ liệu mẫu nằm trong `supabase/`:
 | `migrations/*_api_grants.sql` | Quyền bảng cho người dùng đã đăng nhập (dự án Supabase mới không tự cấp); RLS vẫn quyết định từng dòng |
 | `migrations/*_flashcard_review.sql` | Hàm `record_review` (lưu 1 lượt ôn trong 1 transaction), `start_deck` (bắt đầu học cả bộ, không tạo trùng), trigger tự tạo thẻ ôn cho từ người dùng tự thêm |
 | `migrations/*_grammar_practice.sql` | Hàm `record_exercise_attempt` (lưu 1 câu ngữ pháp + cộng `daily_stats` trong 1 transaction); bổ sung đáp án đúng khác cho câu sắp xếp và nguồn tham khảo cho 3 bài |
+| `migrations/*_reading_passages.sql` | Bảng `reading_passages` + RLS (đọc khi đăng nhập, sửa khi admin) + 4 bài đọc mẫu (A1–B1, nguồn `EWU tự viết`) |
 | `seed.sql` | 3 bộ từ × 20 từ, 3 bài ngữ pháp × 8 câu (đủ 3 dạng, có giải thích và nguồn tham khảo) |
 | `tests/rls_check.sql` | Kiểm tra RLS: tự tạo 3 user tạm, chạy 15 phép thử, rồi tự xóa |
 | `tests/flashcard_check.sql` | Kiểm tra 3 hàm trên với 2 tài khoản demo, chạy trong transaction rồi rollback |
 | `tests/grammar_check.sql` | Kiểm tra `record_exercise_attempt` (lưu lần làm, cắt 120 s, cộng `daily_stats`, RLS, `anon`), cũng rollback |
+| `tests/reading_check.sql` | Kiểm tra RLS `reading_passages`, trigger `words_enroll_owner` và chặn trùng cho từ thêm từ bài đọc, tự rollback |
 | `demo_progress.sql` | Gán quyền admin và tạo tiến độ giả ~9 ngày cho tài khoản demo |
 
 **Dựng dữ liệu lên dự án Supabase chung** (chỉ một người làm, dùng Supabase CLI qua `npx supabase`):
@@ -118,6 +123,11 @@ Máy có Docker thì chạy cục bộ: `npx supabase start` rồi `npx supabase
 - `reminderScheduleProvider` tự đặt lại lịch khi mở app, sau mỗi thẻ ôn, khi đổi thẻ hoặc đổi giờ. Hết thẻ đến hạn cả hôm nay và ngày mai thì xóa lịch.
 - Hẹn giờ kiểu không chính xác nên Android có thể báo trễ (tối đa khoảng 1 giờ nếu hẹn xa).
 - Quay video: bản debug có nút "Gửi thử nhắc học sau 10 giây" ở tab Tài khoản khi đang bật nhắc học.
+
+**Bài đọc & Tra từ điển** (Phase 8.2 & 8.3, `lib/features/reading/`, `lib/features/dictionary/`, `lib/features/flashcard/presentation/word_sheet.dart`):
+- Chuẩn hóa từ trước khi lưu và kiểm tra trùng đi qua đúng một hàm `normalizeTerm()` (`lib/features/flashcard/domain/term.dart`).
+- Bảng trượt `WordSheet` dùng chung cho cả chạm từ trong bài đọc (route `/vocabulary/readings/:id`) và ô tra từ ở tab Từ vựng.
+- Gọi Free Dictionary API qua `dio` (timeout 8 giây), hiện phiên âm và tối đa 3 nghĩa đầu; phát âm ưu tiên `just_audio`, không có/lỗi thì rơi về `flutter_tts`; 404 hoặc lỗi mạng có nút mở Cambridge Dictionary qua `url_launcher`.
 
 **Build Android trên máy có đường dẫn tiếng Việt có dấu** (thư mục `Môn Thiết bị di động`, tên user `Kha Nguyễn`): Gradle/Java báo `Could not find or load main class org.gradle.wrapper.GradleWrapperMain` rồi `Unable to establish loopback connection`. Cách đã chạy được (PowerShell):
 
