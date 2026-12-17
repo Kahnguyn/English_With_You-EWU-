@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nhom4_ewu/app.dart';
 import 'package:nhom4_ewu/core/router/app_router.dart';
+import 'package:nhom4_ewu/core/utils/study_day.dart';
 import 'package:nhom4_ewu/features/account/data/profile_repository.dart';
 import 'package:nhom4_ewu/features/account/providers/profile_provider.dart';
 import 'package:nhom4_ewu/features/auth/providers/auth_providers.dart';
@@ -121,5 +122,46 @@ void main() {
     c.read(routerProvider).go('/login');
     await tester.pumpAndSettle();
     expect(_location(c), '/today');
+  });
+
+  testWidgets('mở lại app vào ngày hôm sau: tải lại số thẻ cần ôn; cùng ngày thì không', (tester) async {
+    initTimezones();
+    DateTime now = DateTime.utc(2026, 12, 16, 15); // 22:00 ngày 16 ở Việt Nam
+    int timesLoaded = 0;
+
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        sessionProvider.overrideWith(() => _FixedSession(_session())),
+        profileProvider.overrideWith((ref) => const Profile(id: 'u1', displayName: 'An', role: 'learner')),
+        clockProvider.overrideWithValue(() => now),
+        grammarLessonsProvider.overrideWith((ref) => const []),
+        dashboardProvider.overrideWith(
+          (ref) => Dashboard(stats: const [], masteredCount: 0, today: DateTime.utc(2026, 12, 16)),
+        ),
+        decksProvider.overrideWith((ref) {
+          timesLoaded = timesLoaded + 1;
+          return const [];
+        }),
+      ],
+      child: const EwuApp(),
+    ));
+    await tester.pumpAndSettle();
+    expect(timesLoaded, 1);
+
+    // Thoát ra màn hình chính rồi mở lại app, giống người dùng làm trên điện thoại.
+    Future<void> leaveAndReturnAt(DateTime returnTime) async {
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      now = returnTime;
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+    }
+
+    await leaveAndReturnAt(DateTime.utc(2026, 12, 16, 16)); // 23:00, vẫn là ngày 16
+    expect(timesLoaded, 1);
+
+    await leaveAndReturnAt(DateTime.utc(2026, 12, 16, 23)); // 06:00 sáng ngày 17
+    expect(timesLoaded, 2);
   });
 }
