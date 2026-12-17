@@ -19,7 +19,7 @@ class DashboardRepository {
         .from('daily_stats')
         .select('stat_date, cards_reviewed, exercises_done, study_ms')
         .eq('user_id', userId)
-        .order('stat_date');
+        .order('stat_date', ascending: true);
     return [
       for (final r in rows)
         DailyStat(

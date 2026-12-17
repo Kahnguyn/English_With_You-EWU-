@@ -95,7 +95,7 @@ class GrammarRepository {
       _client
           .from('grammar_lessons')
           .select('id, title, level, summary, content, grammar_exercises(id, type)')
-          .order('sort_order'),
+          .order('sort_order', ascending: true),
       // shortcut: tải mọi lần làm bài của người dùng (vài chục dòng mỗi bài); quá vài nghìn dòng thì đếm bằng view SQL.
       _client.from('exercise_attempts').select('exercise_id, is_correct').eq('user_id', userId),
     ).wait;
@@ -133,7 +133,7 @@ class GrammarRepository {
         .from('grammar_exercises')
         .select('id, type, prompt, payload')
         .eq('lesson_id', lessonId)
-        .order('sort_order');
+        .order('sort_order', ascending: true);
     return [
       for (final r in rows)
         if (supportedExerciseTypes.contains(r['type'])) GrammarExercise.fromJson(r),

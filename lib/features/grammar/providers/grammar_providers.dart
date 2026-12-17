@@ -16,8 +16,9 @@ final lessonExercisesProvider = FutureProvider.autoDispose.family<List<GrammarEx
   (ref, lessonId) => ref.read(grammarRepositoryProvider).fetchExercises(lessonId),
 );
 
-/// Gọi sau mỗi câu đã lưu: tiến độ bài, bài gợi ý ở Hôm nay, streak và biểu đồ ở Tiến độ.
-void refreshAfterExercise(WidgetRef ref) {
-  ref.invalidate(grammarLessonsProvider);
-  ref.invalidate(dashboardProvider);
+/// Gọi sau mỗi câu đã lưu: tải lại tiến độ bài, bài gợi ý ở Hôm nay, streak và biểu đồ ở Tiến độ.
+/// Dùng [container] thay cho `ref` để vẫn chạy được khi người dùng đóng màn hình trong lúc đang lưu.
+void refreshAfterExercise(ProviderContainer container) {
+  container.invalidate(grammarLessonsProvider);
+  container.invalidate(dashboardProvider);
 }

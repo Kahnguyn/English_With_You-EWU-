@@ -37,7 +37,10 @@ class ReviewScreen extends ConsumerWidget {
         value: queue,
         isEmpty: (cards) => cards.isEmpty,
         emptyText: 'Hôm nay hết thẻ cần ôn. Quay lại vào ngày mai nhé!',
-        onRetry: () => ref.invalidate(reviewQueueProvider(deckId)),
+        onRetry: () {
+          reloadProfileIfFailed(ref);
+          ref.invalidate(reviewQueueProvider(deckId));
+        },
         // The session copies the list once, so a reload of the provider does not reset its position.
         builder: (cards) => _ReviewSession(cards: cards),
       ),
@@ -63,6 +66,11 @@ class _ReviewSessionState extends ConsumerState<_ReviewSession> {
   var _flipped = false;
   var _saving = false;
 
+  /// Lần bấm gần nhất của thẻ này mà app chưa chắc máy chủ đã lưu hay chưa.
+  /// Cả hai bằng null khi không có lần nào như vậy.
+  DateTime? _unconfirmedDueAt;
+  ReviewRating? _unconfirmedRating;
+
   bool get _done => _index >= _cards.length;
 
   void _flip() {
@@ -75,38 +83,88 @@ class _ReviewSessionState extends ConsumerState<_ReviewSession> {
     return {for (final r in ReviewRating.values) r: scheduleReview(card.schedule, r, now, timezone: tz)};
   }
 
+  /// Người dùng vừa bấm Khó / Vừa / Dễ: lưu lên máy chủ rồi chuyển sang thẻ kế tiếp.
   Future<void> _rate(ReviewCard card, CardSchedule next, ReviewRating rating) async {
-    setState(() => _saving = true);
-    // Time from showing the card to pressing a button, capped so an idle card does not count as study.
-    final durationMs = min(_cardWatch.elapsedMilliseconds, maxReviewDurationMs);
+    // Khóa 3 nút trong lúc lưu để không bấm được hai lần.
+    setState(() {
+      _saving = true;
+    });
+
+    // Lấy sẵn những thứ cần dùng TRƯỚC khi chờ mạng. Trong lúc chờ, người dùng có thể đóng màn hình này.
+    final ProviderContainer container = ProviderScope.containerOf(context, listen: false);
+    final FlashcardRepository repository = ref.read(flashcardRepositoryProvider);
+    final Speaker speaker = ref.read(speakerProvider);
+
+    // Thời gian từ lúc thẻ hiện ra tới lúc bấm nút. Cắt ở mức tối đa để thẻ bỏ treo không thành giờ học.
+    final int durationMs = min(_cardWatch.elapsedMilliseconds, maxReviewDurationMs);
+
+    // Đánh giá thật sự được lưu. Bình thường chính là nút vừa bấm.
+    ReviewRating savedRating = rating;
+
     try {
-      await ref.read(flashcardRepositoryProvider).recordReview(
-            cardId: card.id,
-            rating: rating,
-            next: next,
-            durationMs: durationMs,
-          );
-      refreshAfterReview(ref);
-      ref.read(speakerProvider).stop();
+      // Bước 1: nếu lần bấm trước báo lỗi thì hỏi lại máy chủ xem lần đó đã lưu chưa.
+      // VÌ SAO? Mạng chậm thì có khi máy chủ đã lưu xong mà câu trả lời không về tới app.
+      // Cứ gửi lại luôn thì một lượt ôn bị tính thành hai.
+      bool previousTrySaved = false;
+      final DateTime? previousDueAt = _unconfirmedDueAt;
+      final ReviewRating? previousRating = _unconfirmedRating;
+      if (previousDueAt != null && previousRating != null) {
+        previousTrySaved = await repository.wasReviewSaved(cardId: card.id, dueAt: previousDueAt);
+        if (previousTrySaved) {
+          savedRating = previousRating;
+        }
+      }
+
+      // Bước 2: chưa lưu thì mới gửi đi. Ghi nhớ lại trước khi gửi, phòng khi lần này cũng lỗi.
+      if (!previousTrySaved) {
+        _unconfirmedDueAt = next.dueAt;
+        _unconfirmedRating = rating;
+        await repository.recordReview(
+          cardId: card.id,
+          rating: rating,
+          next: next,
+          durationMs: durationMs,
+        );
+      }
+    } catch (error) {
+      // Chưa chắc đã lưu được: giữ nguyên thẻ này để người dùng bấm lại.
+      // Màn hình đã đóng thì không được gọi setState nữa.
+      if (!mounted) {
+        return;
+      }
       setState(() {
-        _ratings[rating] = (_ratings[rating] ?? 0) + 1;
-        _index++;
-        _flipped = false;
         _saving = false;
       });
-      if (_done) {
-        _sessionWatch.stop();
-      } else {
-        _cardWatch.reset();
-      }
-    } catch (e) {
-      // Nothing was saved (one transaction on the server): the same card stays, the user can press again.
-      setState(() => _saving = false);
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text('Chưa lưu được: ${flashcardErrorMessage(e)}')));
-      }
+      final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+      messenger.hideCurrentSnackBar();
+      messenger.showSnackBar(
+        SnackBar(content: Text('Chưa lưu được: ${flashcardErrorMessage(error)}')),
+      );
+      return;
+    }
+
+    // Tới đây là đã lưu xong. Việc tải lại số liệu luôn phải làm, kể cả khi màn hình đã đóng.
+    refreshAfterReview(container);
+    speaker.stop();
+
+    if (!mounted) {
+      return;
+    }
+
+    // Chuyển sang thẻ kế tiếp.
+    setState(() {
+      _ratings[savedRating] = (_ratings[savedRating] ?? 0) + 1;
+      _unconfirmedDueAt = null;
+      _unconfirmedRating = null;
+      _index = _index + 1;
+      _flipped = false;
+      _saving = false;
+    });
+
+    if (_done) {
+      _sessionWatch.stop();
+    } else {
+      _cardWatch.reset();
     }
   }
 

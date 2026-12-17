@@ -20,6 +20,7 @@
 | Điều hướng | go_router | Điều hướng, chặn màn hình theo vai trò |
 | Phát âm | flutter_tts | Đọc từ và câu ví dụ bằng giọng en-US của máy |
 | Biểu đồ | fl_chart | Biểu đồ cột 7 ngày ở tab Tiến độ |
+| Thông báo | flutter_local_notifications + timezone | Nhắc học hằng ngày (điện thoại tự nhắc, không cần máy chủ) |
 
 ## Cài đặt và chạy
 
@@ -30,6 +31,34 @@
 4. `flutter run --dart-define-from-file=env.json`
    (VS Code: chọn cấu hình **EWU (debug)** trong `.vscode/launch.json`, đã kèm sẵn tham số này.)
    Debug Console in `Supabase: kết nối thành công` là đã kết nối được.
+   Quên tham số `--dart-define-from-file=env.json` thì app hiện màn hình "App chưa có cấu hình Supabase" kèm hướng dẫn.
+5. Kiểm tra trước khi mở pull request: `flutter analyze` (phải không có lỗi) và `flutter test` (phải qua hết).
+
+## Build APK release
+
+Khóa ký nằm **ngoài repo**, một người giữ và sao lưu. Mất khóa thì không phát hành được bản cập nhật cài đè lên bản cũ.
+
+1. Chưa có khóa thì tạo (chỉ làm một lần cho cả nhóm, `keytool` có sẵn trong JDK của Android Studio):
+
+   ```powershell
+   keytool -genkeypair -v -keystore C:/khoa-ewu/ewu-release.jks -alias ewu -keyalg RSA -keysize 2048 -validity 10000
+   ```
+2. Tạo file `android/key.properties` (đã nằm trong `.gitignore`, **không commit**):
+
+   ```
+   storeFile=C:/khoa-ewu/ewu-release.jks
+   storePassword=<mật khẩu>
+   keyAlias=ewu
+   keyPassword=<mật khẩu>
+   ```
+3. Build:
+
+   ```powershell
+   flutter build apk --release --dart-define-from-file=env.json
+   ```
+   File ra ở `build/app/outputs/flutter-apk/app-release.apk`. Chép sang điện thoại rồi mở để cài (cho phép "Cài ứng dụng không rõ nguồn gốc").
+
+Máy không có `key.properties` vẫn build được, nhưng APK ký bằng khóa debug và có dòng CẢNH BÁO: bản đó chỉ để thử, không dùng để nộp.
 
 ## Cơ sở dữ liệu (Supabase)
 
@@ -84,6 +113,12 @@ Máy có Docker thì chạy cục bộ: `npx supabase start` rồi `npx supabase
 - Một bài "làm xong" khi mọi câu đã được trả lời ít nhất một lần (đúng hay sai). "Bài ngữ pháp hôm nay" chỉ có một định nghĩa: `nextLesson()` = bài đầu tiên (theo `sort_order`) chưa làm xong.
 - Thêm dạng câu hỏi mới: thêm vào `supportedExerciseTypes` và một nhánh trong màn làm bài; không đổi bảng (dạng app chưa biết thì bị bỏ qua chứ không lỗi). Bảng vẫn có `check` 3 dạng, thêm dạng phải có migration nới `check`.
 
+**Nhắc học** (Phase 8.1, `lib/features/reminder/`):
+- Bật/tắt và chọn giờ ở tab Tài khoản. Lưu trên máy và ở `profiles.reminder_time`.
+- `reminderScheduleProvider` tự đặt lại lịch khi mở app, sau mỗi thẻ ôn, khi đổi thẻ hoặc đổi giờ. Hết thẻ đến hạn cả hôm nay và ngày mai thì xóa lịch.
+- Hẹn giờ kiểu không chính xác nên Android có thể báo trễ (tối đa khoảng 1 giờ nếu hẹn xa).
+- Quay video: bản debug có nút "Gửi thử nhắc học sau 10 giây" ở tab Tài khoản khi đang bật nhắc học.
+
 **Build Android trên máy có đường dẫn tiếng Việt có dấu** (thư mục `Môn Thiết bị di động`, tên user `Kha Nguyễn`): Gradle/Java báo `Could not find or load main class org.gradle.wrapper.GradleWrapperMain` rồi `Unable to establish loopback connection`. Cách đã chạy được (PowerShell):
 
 ```powershell
@@ -109,6 +144,8 @@ lib/
 - Package Android: `com.nhom4.ewu`, tên hiển thị **EWU**.
 - Riverpod viết tay (**không** dùng code generation), cả nhóm dùng chung một kiểu.
 - Màn hình không gọi Supabase trực tiếp: repository → provider → màn hình.
+- Mất mạng: mỗi yêu cầu chờ tối đa 12 giây (`core/supabase/timeout_http_client.dart`), hết giờ thì màn hình báo lỗi và có nút "Thử lại". Riverpod tự thử lại đã tắt (`core/utils/no_auto_retry.dart`).
+- Gọi `.order()` của Supabase phải ghi rõ `ascending: true` hoặc `false`: gói Dart mặc định xếp **giảm dần**, ngược với SQL.
 - Đổi giờ UTC sang "ngày học" chỉ qua `studyDay()` trong `lib/core/utils/study_day.dart`.
 
 ## Quy ước làm việc

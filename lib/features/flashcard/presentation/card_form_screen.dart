@@ -46,40 +46,73 @@ class _CardFormScreenState extends ConsumerState<CardFormScreen> {
     super.dispose();
   }
 
+  /// Bấm nút "Thêm thẻ" hoặc "Lưu thay đổi".
   Future<void> _save() async {
-    if (!_formKey.currentState!.validate()) return;
-    final userId = ref.read(currentUserIdProvider);
-    if (userId == null) return;
-    final example = _example.text.trim();
-    final fields = {
-      'term': _term.text.trim(),
-      'meaning_vi': _meaning.text.trim(),
+    // Bước 1: kiểm tra các ô nhập. Có ô sai thì ô đó tự hiện lỗi màu đỏ và mình dừng ở đây.
+    if (!_formKey.currentState!.validate()) {
+      return;
+    }
+    final String? userId = ref.read(currentUserIdProvider);
+    if (userId == null) {
+      return;
+    }
+
+    // Bước 2: gom dữ liệu trong các ô. Câu ví dụ để trống thì lưu null.
+    final String term = _term.text.trim();
+    final String meaning = _meaning.text.trim();
+    final String exampleText = _example.text.trim();
+    String? example;
+    if (exampleText.isNotEmpty) {
+      example = exampleText;
+    }
+    final Map<String, String?> fields = {
+      'term': term,
+      'meaning_vi': meaning,
       'part_of_speech': _partOfSpeech,
-      'example_en': example.isEmpty ? null : example,
+      'example_en': example,
     };
+
+    // Bước 3: hiện vòng xoay trên nút và xóa lỗi cũ.
     setState(() {
       _saving = true;
       _error = null;
     });
+
+    // Lấy sẵn trước khi chờ mạng, phòng khi người dùng bấm Quay lại trong lúc đang lưu.
+    final ProviderContainer container = ProviderScope.containerOf(context, listen: false);
+    final FlashcardRepository repository = ref.read(flashcardRepositoryProvider);
+
+    // Bước 4: gửi lên máy chủ.
     try {
-      final repo = ref.read(flashcardRepositoryProvider);
       if (_isEdit) {
-        await repo.updateWord(widget.word!.id, fields);
+        await repository.updateWord(widget.word!.id, fields);
       } else {
-        await repo.addWord(userId, fields);
+        await repository.addWord(userId, fields);
       }
-      refreshAfterCardChange(ref);
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(_isEdit ? 'Đã lưu thay đổi' : 'Đã thêm "${fields['term']}". Thẻ có trong lượt ôn hôm nay.'),
-      ));
-      context.pop();
-    } catch (e) {
+    } catch (error) {
+      if (!mounted) {
+        return;
+      }
       setState(() {
         _saving = false;
-        _error = flashcardErrorMessage(e);
+        _error = flashcardErrorMessage(error);
       });
+      return;
     }
+
+    // Bước 5: lưu xong thì tải lại danh sách thẻ và số liệu, kể cả khi màn hình đã đóng.
+    refreshAfterCardChange(container);
+    if (!mounted) {
+      return;
+    }
+
+    // Bước 6: báo cho người dùng rồi quay về danh sách.
+    String message = 'Đã thêm "$term". Thẻ đã vào danh sách ôn.';
+    if (_isEdit) {
+      message = 'Đã lưu thay đổi';
+    }
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    context.pop();
   }
 
   @override
@@ -110,6 +143,9 @@ class _CardFormScreenState extends ConsumerState<CardFormScreen> {
             DropdownButtonFormField<String?>(
               initialValue: _partOfSpeech,
               decoration: const InputDecoration(labelText: 'Loại từ'),
+              // Cho ô này giãn đúng bằng chiều ngang màn hình. Thiếu dòng này thì tên loại từ dài
+              // ("Cụm động từ (phrasal verb)") bị tràn ra ngoài trên điện thoại nhỏ hoặc khi phóng to chữ.
+              isExpanded: true,
               items: [
                 const DropdownMenuItem(value: null, child: Text('Không chọn')),
                 for (final e in partsOfSpeech.entries) DropdownMenuItem(value: e.key, child: Text(e.value)),

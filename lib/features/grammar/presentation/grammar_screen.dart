@@ -20,7 +20,7 @@ class GrammarScreen extends ConsumerWidget {
         emptyText: 'Chưa có bài ngữ pháp nào.',
         onRetry: () => ref.invalidate(grammarLessonsProvider),
         builder: (lessons) => RefreshIndicator(
-          onRefresh: () => ref.refresh(grammarLessonsProvider.future),
+          onRefresh: () => waitForReload(ref.refresh(grammarLessonsProvider.future)),
           child: ListView.separated(
             padding: const EdgeInsets.all(16),
             itemCount: lessons.length,

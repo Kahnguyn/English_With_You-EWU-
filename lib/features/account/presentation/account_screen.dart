@@ -5,28 +5,39 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/widgets/async_view.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../auth/providers/auth_providers.dart';
+import '../../reminder/presentation/reminder_tile.dart';
 import '../data/profile_repository.dart';
 import '../providers/profile_provider.dart';
 
 class AccountScreen extends ConsumerWidget {
   const AccountScreen({super.key});
 
+  /// Mở hộp thoại sửa tên rồi lưu tên mới.
   Future<void> _editName(BuildContext context, WidgetRef ref, Profile profile) async {
-    final name = await showDialog<String>(
+    final String? newName = await showDialog<String>(
       context: context,
-      builder: (_) => _NameDialog(initial: profile.displayName),
+      builder: (BuildContext dialogContext) => _NameDialog(initial: profile.displayName),
     );
-    if (name == null || name == profile.displayName) return;
-    try {
-      await ref.read(profileRepositoryProvider).updateDisplayName(profile.id, name);
-      ref.invalidate(profileProvider);
-    } catch (_) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Không lưu được tên. Kiểm tra mạng rồi thử lại.')),
-        );
-      }
+
+    // Bấm "Hủy" (null), không đổi gì, hoặc màn hình đã đóng thì thôi.
+    if (newName == null || newName == profile.displayName || !context.mounted) {
+      return;
     }
+
+    // Lấy sẵn trước khi chờ mạng.
+    final ProviderContainer container = ProviderScope.containerOf(context, listen: false);
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    final ProfileRepository repository = ref.read(profileRepositoryProvider);
+
+    try {
+      await repository.updateDisplayName(profile.id, newName);
+    } catch (error) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Không lưu được tên. Kiểm tra mạng rồi thử lại.')),
+      );
+      return;
+    }
+    container.invalidate(profileProvider);
   }
 
   Future<void> _signOut(BuildContext context, WidgetRef ref) async {
@@ -79,13 +90,7 @@ class AccountScreen extends ConsumerWidget {
               title: Text(profile.isAdmin ? 'Quản trị viên' : 'Người học'),
               subtitle: const Text('Vai trò'),
             ),
-            // Reminder settings arrive in Phase 8.1.
-            const ListTile(
-              enabled: false,
-              leading: Icon(Icons.notifications_outlined),
-              title: Text('Nhắc học hằng ngày'),
-              subtitle: Text('Sắp có'),
-            ),
+            const ReminderTile(),
             // Only a shortcut: the router and RLS are what block non-admins.
             if (profile.isAdmin)
               ListTile(
