@@ -27,3 +27,9 @@ Cập nhật ngay khi một chức năng xong. Trạng thái chỉ ghi "Hoàn th
 | 21 | Ngữ pháp | Chấm đáp án (nhiều đáp án chấp nhận, bỏ qua hoa thường, khoảng trắng, dấu nháy, dấu chấm cuối); sai thì hiện đáp án đúng và giải thích | Chưa hoàn thiện | 6 |
 | 22 | Ngữ pháp | Kết quả bài (số câu đúng/tổng, thời gian); lưu kết quả, tính vào streak | Chưa hoàn thiện | 6 |
 | 23 | Hôm nay | Gợi ý bài ngữ pháp tiếp theo chưa làm xong | Chưa hoàn thiện | 6 |
+| 24 | Hôm nay | Chuỗi ngày học (streak), số thẻ cần ôn, nút "Bắt đầu học" | Chưa hoàn thiện | 5 |
+| 25 | Tiến độ | Streak hiện tại, streak dài nhất, số từ đã thuộc, tổng thời gian học | Chưa hoàn thiện | 5 |
+| 26 | Tiến độ | Biểu đồ cột 7 ngày gần đây | Chưa hoàn thiện | 5 |
+| 27 | Toàn app | Báo lỗi và nút "Thử lại" khi mất mạng hoặc máy chủ không trả lời | Chưa hoàn thiện | 7 |
+
+**Ghi chú Phase 7 (17/12/2026):** chức năng 5, 6, 8, 11–14, 16–27 đã chạy bằng APK release trên máy ảo Android 17, nối tới máy chủ **mô phỏng** dùng migration và dữ liệu mẫu thật của repo. Vẫn để "Chưa hoàn thiện" cho tới khi chạy ổn định trên điện thoại thật với Supabase của nhóm. Riêng 16 mới thử tạo thẻ, chưa thử sửa và xóa; 8 chưa thử sửa tên; chức năng 7, 9, 10, 15 chưa thử trên máy.

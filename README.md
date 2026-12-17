@@ -30,6 +30,34 @@
 4. `flutter run --dart-define-from-file=env.json`
    (VS Code: chọn cấu hình **EWU (debug)** trong `.vscode/launch.json`, đã kèm sẵn tham số này.)
    Debug Console in `Supabase: kết nối thành công` là đã kết nối được.
+   Quên tham số `--dart-define-from-file=env.json` thì app hiện màn hình "App chưa có cấu hình Supabase" kèm hướng dẫn.
+5. Kiểm tra trước khi mở pull request: `flutter analyze` (phải không có lỗi) và `flutter test` (phải qua hết).
+
+## Build APK release
+
+Khóa ký nằm **ngoài repo**, một người giữ và sao lưu. Mất khóa thì không phát hành được bản cập nhật cài đè lên bản cũ.
+
+1. Chưa có khóa thì tạo (chỉ làm một lần cho cả nhóm, `keytool` có sẵn trong JDK của Android Studio):
+
+   ```powershell
+   keytool -genkeypair -v -keystore C:/khoa-ewu/ewu-release.jks -alias ewu -keyalg RSA -keysize 2048 -validity 10000
+   ```
+2. Tạo file `android/key.properties` (đã nằm trong `.gitignore`, **không commit**):
+
+   ```
+   storeFile=C:/khoa-ewu/ewu-release.jks
+   storePassword=<mật khẩu>
+   keyAlias=ewu
+   keyPassword=<mật khẩu>
+   ```
+3. Build:
+
+   ```powershell
+   flutter build apk --release --dart-define-from-file=env.json
+   ```
+   File ra ở `build/app/outputs/flutter-apk/app-release.apk`. Chép sang điện thoại rồi mở để cài (cho phép "Cài ứng dụng không rõ nguồn gốc").
+
+Máy không có `key.properties` vẫn build được, nhưng APK ký bằng khóa debug và có dòng CẢNH BÁO: bản đó chỉ để thử, không dùng để nộp.
 
 ## Cơ sở dữ liệu (Supabase)
 
@@ -109,6 +137,8 @@ lib/
 - Package Android: `com.nhom4.ewu`, tên hiển thị **EWU**.
 - Riverpod viết tay (**không** dùng code generation), cả nhóm dùng chung một kiểu.
 - Màn hình không gọi Supabase trực tiếp: repository → provider → màn hình.
+- Mất mạng: mỗi yêu cầu chờ tối đa 12 giây (`core/supabase/timeout_http_client.dart`), hết giờ thì màn hình báo lỗi và có nút "Thử lại". Riverpod tự thử lại đã tắt (`core/utils/no_auto_retry.dart`).
+- Gọi `.order()` của Supabase phải ghi rõ `ascending: true` hoặc `false`: gói Dart mặc định xếp **giảm dần**, ngược với SQL.
 - Đổi giờ UTC sang "ngày học" chỉ qua `studyDay()` trong `lib/core/utils/study_day.dart`.
 
 ## Quy ước làm việc
