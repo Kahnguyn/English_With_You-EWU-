@@ -114,7 +114,17 @@ void main() {
     final c = await _pumpApp(tester, signedIn: true, role: 'admin');
     c.read(routerProvider).go('/admin');
     await tester.pumpAndSettle();
-    expect(find.text('Quản trị – đang xây dựng'), findsOneWidget);
+    expect(find.text('Bộ từ vựng'), findsOneWidget);
+    expect(find.text('Bài ngữ pháp'), findsOneWidget);
+  });
+
+  testWidgets('learner typing a deep admin link is sent back to Hôm nay', (tester) async {
+    final c = await _pumpApp(tester, signedIn: true);
+    for (final path in ['/admin/decks', '/admin/decks/d1/edit', '/admin/grammar/new']) {
+      c.read(routerProvider).go(path);
+      await tester.pumpAndSettle();
+      expect(_location(c), '/today', reason: path);
+    }
   });
 
   testWidgets('signed in user opening /login goes to Hôm nay', (tester) async {

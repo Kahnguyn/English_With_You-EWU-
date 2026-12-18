@@ -4,7 +4,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../features/account/presentation/account_screen.dart';
 import '../../features/account/providers/profile_provider.dart';
+import '../../features/admin/data/admin_repository.dart';
+import '../../features/admin/presentation/admin_grammar_screens.dart';
 import '../../features/admin/presentation/admin_screen.dart';
+import '../../features/admin/presentation/admin_vocabulary_screens.dart';
 import '../../features/auth/presentation/forgot_password_screen.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/signup_screen.dart';
@@ -82,7 +85,53 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
       GoRoute(path: '/signup', builder: (_, _) => const SignUpScreen()),
       GoRoute(path: '/forgot-password', builder: (_, _) => const ForgotPasswordScreen()),
-      GoRoute(path: '/admin', builder: (_, _) => const AdminScreen()),
+      // Khu quản trị. `new` đứng trước `:id` để không bị hiểu nhầm là một id. extra = mục cần sửa; không có = thêm mới.
+      GoRoute(
+        path: '/admin',
+        builder: (_, _) => const AdminScreen(),
+        routes: [
+          GoRoute(
+            path: 'decks',
+            builder: (_, _) => const AdminDecksScreen(),
+            routes: [
+              GoRoute(path: 'new', builder: (_, state) => DeckFormScreen(deck: state.extra as AdminDeck?)),
+              GoRoute(
+                path: ':deckId',
+                builder: (_, state) => AdminWordsScreen(deckId: state.pathParameters['deckId']!),
+                routes: [
+                  GoRoute(
+                    path: 'edit',
+                    builder: (_, state) =>
+                        WordFormScreen(deckId: state.pathParameters['deckId']!, word: state.extra as AdminWord?),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          GoRoute(
+            path: 'grammar',
+            builder: (_, _) => const AdminLessonsScreen(),
+            routes: [
+              GoRoute(path: 'new', builder: (_, state) => LessonFormScreen(lesson: state.extra as AdminLesson?)),
+              GoRoute(
+                path: ':lessonId',
+                builder: (_, state) => AdminExercisesScreen(lessonId: state.pathParameters['lessonId']!),
+                routes: [
+                  // extra: AdminExercise để sửa, hoặc số thứ tự gợi ý (int) cho câu mới.
+                  GoRoute(
+                    path: 'edit',
+                    builder: (_, state) => ExerciseFormScreen(
+                      lessonId: state.pathParameters['lessonId']!,
+                      exercise: state.extra is AdminExercise ? state.extra as AdminExercise : null,
+                      nextSortOrder: state.extra is int ? state.extra as int : 1,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
+      ),
       // Full screen (no tab bar). ?deck=<id> | mine; none = every deck.
       GoRoute(path: '/review', builder: (_, state) => ReviewScreen(deckId: state.uri.queryParameters['deck'])),
       // Full screen: the exercises of one grammar lesson.
