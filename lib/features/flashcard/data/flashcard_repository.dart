@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/supabase/supabase_setup.dart';
+import '../../gamification/domain/gamification.dart';
 import '../domain/sm2.dart';
 
 /// Id used for the virtual deck "Thẻ của tôi": the user's own words (owner_id = user, deck_id null).
@@ -289,7 +290,7 @@ class FlashcardRepository {
     return rows.length;
   }
 
-  /// Saves one review (card, log, daily stats) in a single transaction on the server.
+  /// Saves one review (card, log, daily stats and its XP) in a single transaction on the server.
   Future<void> recordReview({
     required String cardId,
     required ReviewRating rating,
@@ -304,6 +305,7 @@ class FlashcardRepository {
         'p_repetitions': next.repetitions,
         'p_due_at': next.dueAt!.toUtc().toIso8601String(),
         'p_duration_ms': durationMs,
+        'p_xp': xpForReview(),
       });
 
   /// Hỏi máy chủ: lượt ôn vừa rồi đã được lưu chưa?

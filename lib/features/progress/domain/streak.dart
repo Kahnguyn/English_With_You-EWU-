@@ -6,12 +6,15 @@
 
 /// Một dòng `daily_stats` của người dùng (một ngày học).
 class DailyStat {
-  const DailyStat({required this.day, this.cardsReviewed = 0, this.exercisesDone = 0, this.studyMs = 0});
+  const DailyStat({required this.day, this.cardsReviewed = 0, this.exercisesDone = 0, this.studyMs = 0, this.xp = 0});
 
   final DateTime day;
   final int cardsReviewed;
   final int exercisesDone;
   final int studyMs;
+
+  /// XP nhận trong ngày (cột `daily_stats.xp`).
+  final int xp;
 
   /// Quy tắc đã chốt: một ngày "có học" khi có ít nhất 1 lần ôn thẻ hoặc 1 bài tập.
   bool get studied => cardsReviewed > 0 || exercisesDone > 0;
@@ -92,6 +95,9 @@ class Dashboard {
   bool get studiedToday => todayStat.studied;
 
   int get totalStudyMs => stats.fold(0, (sum, s) => sum + s.studyMs);
+
+  /// Tổng XP từ trước tới nay.
+  int get totalXp => stats.fold(0, (sum, s) => sum + s.xp);
 
   /// Người mới, chưa học buổi nào.
   bool get isEmpty => !stats.any((s) => s.studied);
