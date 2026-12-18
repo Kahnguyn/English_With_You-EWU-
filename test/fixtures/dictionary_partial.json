@@ -1,0 +1,39 @@
+[
+  {
+    "word": "schedule",
+    "phonetics": [
+      {
+        "audio": ""
+      },
+      {
+        "text": "/ˈskedʒ.uːl/",
+        "audio": "//api.dictionaryapi.dev/media/pronunciations/en/schedule-us.mp3"
+      }
+    ],
+    "meanings": [
+      {
+        "partOfSpeech": "noun",
+        "definitions": [
+          {
+            "definition": "A procedural plan that indicates the time and sequence of each operation."
+          },
+          {
+            "definition": "A timetable for transport or classes.",
+            "example": "Check the bus schedule before leaving."
+          }
+        ]
+      },
+      {
+        "partOfSpeech": "verb",
+        "definitions": [
+          {
+            "definition": "To plan an activity or event for a certain time."
+          },
+          {
+            "definition": "Fourth definition that should be capped."
+          }
+        ]
+      }
+    ]
+  }
+]

@@ -20,6 +20,8 @@ import '../../features/grammar/presentation/grammar_screen.dart';
 import '../../features/grammar/presentation/lesson_screen.dart';
 import '../../features/grammar/presentation/practice_screen.dart';
 import '../../features/progress/presentation/progress_screen.dart';
+import '../../features/reading/presentation/reading_list_screen.dart';
+import '../../features/reading/presentation/reading_screen.dart';
 import '../../features/today/presentation/today_screen.dart';
 import '../../features/vocabulary/presentation/vocabulary_screen.dart';
 
@@ -39,6 +41,14 @@ final List<_Tab> _tabs = [
         routes: [
           // extra: the Word to edit; none = new card.
           GoRoute(path: 'edit', builder: (_, state) => CardFormScreen(word: state.extra as Word?)),
+        ],
+      ),
+      // Phase 8.2: bài đọc chạm từ thêm vào flashcard.
+      GoRoute(
+        path: 'readings',
+        builder: (_, _) => const ReadingListScreen(),
+        routes: [
+          GoRoute(path: ':id', builder: (_, state) => ReadingScreen(passageId: state.pathParameters['id']!)),
         ],
       ),
     ],

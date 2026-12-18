@@ -32,11 +32,17 @@ Cập nhật ngay khi một chức năng xong. Trạng thái chỉ ghi "Hoàn th
 | 26 | Tiến độ | Biểu đồ cột 7 ngày gần đây | Chưa hoàn thiện | 5 |
 | 27 | Toàn app | Báo lỗi và nút "Thử lại" khi mất mạng hoặc máy chủ không trả lời | Chưa hoàn thiện | 7 |
 | 28 | Nhắc học | Bật/tắt nhắc học, chọn giờ; điện thoại nhắc khi còn thẻ cần ôn, chạm vào mở thẳng màn ôn | Chưa hoàn thiện | 8.1 |
-| 31 | Quản trị | Thêm, sửa, xóa bộ từ và từ vựng chung; tìm từ theo từ hoặc nghĩa | Chưa hoàn thiện | 8.5 |
-| 32 | Quản trị | Thêm, sửa, xóa bài ngữ pháp và câu hỏi (điền từ, sắp xếp câu, trắc nghiệm) | Chưa hoàn thiện | 8.5 |
-| 33 | Quản trị | Chỉ admin vào được và sửa được nội dung chung (router + RLS) | Chưa hoàn thiện | 8.5 |
+| 29 | Bài đọc | Danh sách bài đọc theo trình độ (4 bài A1–B1) và đọc bài có đánh dấu nhẹ từ đã có trong flashcard | Chưa hoàn thiện | 8.2 |
+| 30 | Bài đọc | Chạm từ trong bài đọc mở bảng trượt `WordSheet` (chuẩn hóa từ, phát âm, chặn trùng, thêm thẳng vào lượt ôn) | Chưa hoàn thiện | 8.2 |
+| 31 | Từ điển | Tra từ điển Anh–Anh (Free Dictionary API) từ ô tra ở tab Từ vựng và bài đọc: hiện phiên âm, nghĩa tiếng Anh, nghe audio (hoặc TTS), lưu đủ cột vào flashcard; 404/lỗi mạng có nút tra trên Cambridge | Chưa hoàn thiện | 8.3 |
+| 34 | Quản trị | Thêm, sửa, xóa bộ từ và từ vựng chung; tìm từ theo từ hoặc nghĩa | Chưa hoàn thiện | 8.5 |
+| 35 | Quản trị | Thêm, sửa, xóa bài ngữ pháp và câu hỏi (điền từ, sắp xếp câu, trắc nghiệm) | Chưa hoàn thiện | 8.5 |
+| 36 | Quản trị | Thêm, sửa, xóa bài đọc | Chưa hoàn thiện | 8.5 |
+| 37 | Quản trị | Chỉ admin vào được và sửa được nội dung chung (router + RLS) | Chưa hoàn thiện | 8.5 |
 
-**Ghi chú Phase 8.5 (18/12/2026):** chức năng 31–33 chạy đúng trên máy ảo Android 17 (bản debug và APK release) với Supabase chung: admin thêm từ, người học thấy ngay. Chưa chạy `supabase/tests/admin_check.sql` trên DB chung, chưa thử điện thoại thật.
+**Ghi chú Phase 8.5 (18/12/2026):** chức năng 34, 35, 37 chạy đúng trên máy ảo Android 17 (bản debug và APK release) với Supabase chung: admin thêm từ, người học thấy ngay. Chức năng 36 (bài đọc) thêm sau khi gộp Phase 8.2. Chưa chạy `supabase/tests/admin_check.sql` trên DB chung, chưa thử điện thoại thật.
+
+**Ghi chú Phase 8.2 & 8.3 (17/12/2026):** chức năng 29–31 đã qua `flutter analyze`, 222/222 test tự động và **đã chạy trọn luồng trên máy ảo Android 17 bằng APK release nối tới Supabase thật của nhóm** (đã chụp 10 ảnh minh chứng ở `docs/screenshots/phase-08-2/` và `phase-08-3/`). Vẫn để "Chưa hoàn thiện" cho tới khi chạy kiểm chứng trên điện thoại Android thật (giống quy ước Phase 7 & 8.1).
 
 **Ghi chú Phase 8.1 (17/12/2026):** chức năng 28 chạy đúng trên máy ảo Android 17; chưa thử trên điện thoại thật.
 

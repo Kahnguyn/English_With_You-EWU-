@@ -331,8 +331,24 @@ class FlashcardRepository {
   }
 
   /// A database trigger also creates the user_cards row, so the new word shows up in today's reviews.
-  Future<void> addWord(String userId, Map<String, String?> fields) =>
-      _client.from('words').insert({...fields, 'owner_id': userId, 'source': 'user'});
+  /// [source]: 'user' = form "Thêm thẻ", 'reading' = chạm từ trong bài đọc (Phase 8.2).
+  Future<void> addWord(String userId, Map<String, String?> fields, {String source = 'user'}) =>
+      _client.from('words').insert({...fields, 'owner_id': userId, 'source': source});
+
+  /// Từ người dùng ĐÃ CÓ trong flashcard, viết thường: từ trong "Thẻ của tôi" và từ của bộ chung đã bắt đầu học.
+  /// Từ của bộ chung chưa học không tính. Dùng để báo "Đã có trong flashcard" và tô từ trong bài đọc.
+  Future<Set<String>> fetchKnownTerms(String userId) async {
+    // Từ tự tạo luôn có thẻ (trigger enroll_own_word), nên đọc user_cards là đủ cả hai loại.
+    // shortcut: như fetchDecks, quá 1000 thẻ thì phải phân trang.
+    final List<Map<String, dynamic>> rows =
+        await _client.from('user_cards').select('words!inner(term)').eq('user_id', userId);
+    final Set<String> terms = {};
+    for (final Map<String, dynamic> row in rows) {
+      final Map<String, dynamic> word = row['words'] as Map<String, dynamic>;
+      terms.add((word['term'] as String).trim().toLowerCase());
+    }
+    return terms;
+  }
 
   Future<void> updateWord(String wordId, Map<String, String?> fields) =>
       _client.from('words').update(fields).eq('id', wordId);
