@@ -32,6 +32,11 @@ Cập nhật ngay khi một chức năng xong. Trạng thái chỉ ghi "Hoàn th
 | 26 | Tiến độ | Biểu đồ cột 7 ngày gần đây | Chưa hoàn thiện | 5 |
 | 27 | Toàn app | Báo lỗi và nút "Thử lại" khi mất mạng hoặc máy chủ không trả lời | Chưa hoàn thiện | 7 |
 | 28 | Nhắc học | Bật/tắt nhắc học, chọn giờ; điện thoại nhắc khi còn thẻ cần ôn, chạm vào mở thẳng màn ôn | Chưa hoàn thiện | 8.1 |
+| 31 | Quản trị | Thêm, sửa, xóa bộ từ và từ vựng chung; tìm từ theo từ hoặc nghĩa | Chưa hoàn thiện | 8.5 |
+| 32 | Quản trị | Thêm, sửa, xóa bài ngữ pháp và câu hỏi (điền từ, sắp xếp câu, trắc nghiệm) | Chưa hoàn thiện | 8.5 |
+| 33 | Quản trị | Chỉ admin vào được và sửa được nội dung chung (router + RLS) | Chưa hoàn thiện | 8.5 |
+
+**Ghi chú Phase 8.5 (18/12/2026):** chức năng 31–33 chạy đúng trên máy ảo Android 17 (bản debug và APK release) với Supabase chung: admin thêm từ, người học thấy ngay. Chưa chạy `supabase/tests/admin_check.sql` trên DB chung, chưa thử điện thoại thật.
 
 **Ghi chú Phase 8.1 (17/12/2026):** chức năng 28 chạy đúng trên máy ảo Android 17; chưa thử trên điện thoại thật.
 
