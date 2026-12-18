@@ -22,6 +22,8 @@ begin
   delete from public.user_cards where user_id = learner; -- cascades to review_logs
   delete from public.exercise_attempts where user_id = learner;
   delete from public.daily_stats where user_id = learner;
+  -- Badges are earned again after the first session of the demo, so the congratulation dialog shows on video.
+  delete from public.user_badges where user_id = learner;
 
   -- "Daily Life" deck: words 1–6 mastered, 7–10 due today (or overdue), 11–14 due later, 15–20 new.
   insert into public.user_cards (user_id, word_id, ease_factor, interval_days, repetitions, due_at, last_reviewed_at)
@@ -59,7 +61,7 @@ begin
     case when i = 2 then 8 else 0 end,
     case when i = 2 then 8 else 0 end,
     (5 + (i * 7) % 11) * 60000,
-    (8 + (i * 3) % 9) * 10 + case when i = 2 then 100 else 0 end
+    (8 + (i * 3) % 9) * 10 + case when i = 2 then 8 * 20 else 0 end -- 10 XP per review, 20 per correct answer
   from generate_series(1, 9) as i
   where i <> 6;
 end;
