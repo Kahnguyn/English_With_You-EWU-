@@ -12,7 +12,7 @@
 | Nhánh | `feature/xp-badges` |
 | Pull request | **Chưa mở** (nhánh chưa push) |
 
-**Khác với prompt:** tag `v1.0-core` chưa có (xem báo cáo Phase 7), nên nhánh tách từ `main` hiện tại (`3adbc84`, đã gồm Phase 7 và 8.1). Phase 8.2 và 8.3 chưa làm; không làm bù.
+**Khác với prompt:** tag `v1.0-core` chưa có (xem báo cáo Phase 7), nên nhánh tách từ `main` (`3adbc84`, gồm Phase 7 và 8.1). Sau đó đã gộp `main` mới (`b894e37`, Phase 8.2 bài đọc và 8.3 từ điển của bạn Kiệt) vào nhánh; bài đọc và tra từ chỉ thêm thẻ riêng nên không cộng XP.
 
 | Hash | Thông điệp |
 |---|---|
@@ -117,8 +117,8 @@ Thư mục `docs/screenshots/phase-08-4/`. Chụp trên máy ảo bằng `adb ex
 ## 11. Dòng cho bảng chức năng 2.1b
 | STT | Module | Chức năng | Trạng thái |
 |---|---|---|---|
-| 29 | XP và huy hiệu | Cộng XP khi ôn thẻ (10) và trả lời đúng câu ngữ pháp (20); xem tổng XP và XP hôm nay | Chưa hoàn thiện |
-| 30 | XP và huy hiệu | 6 huy hiệu theo mốc, hộp thoại chúc mừng, lưới huy hiệu (đã nhận / chưa nhận) | Chưa hoàn thiện |
+| 32 | XP và huy hiệu | Cộng XP khi ôn thẻ (10) và trả lời đúng câu ngữ pháp (20); xem tổng XP và XP hôm nay | Chưa hoàn thiện |
+| 33 | XP và huy hiệu | 6 huy hiệu theo mốc, hộp thoại chúc mừng, lưới huy hiệu (đã nhận / chưa nhận) | Chưa hoàn thiện |
 
 "Chưa hoàn thiện" theo quy ước của nhóm: đã chạy đúng trên máy ảo với Supabase thật, chưa thử điện thoại thật.
 

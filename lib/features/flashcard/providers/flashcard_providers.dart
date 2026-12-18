@@ -59,6 +59,14 @@ final myWordsProvider = FutureProvider<List<Word>>((ref) async {
   return ref.read(flashcardRepositoryProvider).fetchMyWords(userId);
 });
 
+/// Từ đã có trong flashcard (viết thường). Bài đọc dùng để tô từ và chặn thêm trùng.
+/// autoDispose: mỗi lần mở bài đọc thì tải lại, nên thấy cả thẻ vừa thêm ở màn khác.
+final knownTermsProvider = FutureProvider.autoDispose<Set<String>>((ref) async {
+  final userId = ref.watch(currentUserIdProvider);
+  if (userId == null) return const {};
+  return ref.read(flashcardRepositoryProvider).fetchKnownTerms(userId);
+});
+
 /// Gọi sau khi ôn xong một thẻ: tải lại số thẻ cần ôn, streak, thời gian học và biểu đồ.
 ///
 /// [container] là nơi Riverpod cất dữ liệu. Dùng container chứ không dùng `ref` của màn hình, vì
@@ -74,6 +82,7 @@ void refreshAfterReview(ProviderContainer container) {
 void refreshAfterCardChange(ProviderContainer container) {
   container.invalidate(myWordsProvider);
   container.invalidate(decksProvider);
+  container.invalidate(knownTermsProvider);
   // Xóa một từ đã thuộc thì số "từ đã thuộc" ở tab Tiến độ cũng giảm.
   container.invalidate(dashboardProvider);
 }
