@@ -27,6 +27,8 @@ begin
   get diagnostics n = row_count; if n <> 0 then raise exception 'learner updated a lesson'; end if;
   delete from public.grammar_exercises where lesson_id = lesson;
   get diagnostics n = row_count; if n <> 0 then raise exception 'learner deleted exercises'; end if;
+  update public.reading_passages set title = 'hacked';
+  get diagnostics n = row_count; if n <> 0 then raise exception 'learner updated a reading passage'; end if;
 
   -- INSERT: refused with insufficient_privilege (42501).
   begin
@@ -42,6 +44,11 @@ begin
   begin
     insert into public.grammar_lessons (title, content) values ('zz-hack', 'x');
     raise exception 'learner added a lesson';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    insert into public.reading_passages (title, content, source) values ('zz-hack', 'x', 'x');
+    raise exception 'learner added a reading passage';
   exception when insufficient_privilege then null;
   end;
 end $$;
@@ -62,6 +69,9 @@ begin
   values (lesson, 'multiple_choice', 'q', '{"options": ["a", "b"], "accepted": ["b"], "explanation": ""}');
   delete from public.grammar_lessons where id = lesson;
   get diagnostics n = row_count; if n <> 1 then raise exception 'admin could not delete a lesson'; end if;
+  insert into public.reading_passages (title, content, source) values ('zz-admin-reading', 'x', 'x');
+  delete from public.reading_passages where title = 'zz-admin-reading';
+  get diagnostics n = row_count; if n <> 1 then raise exception 'admin could not delete a reading passage'; end if;
   delete from public.decks where id = deck;
   get diagnostics n = row_count; if n <> 1 then raise exception 'admin could not delete a deck'; end if;
   if exists (select 1 from public.words where id = w) then raise exception 'deck delete did not cascade to words'; end if;
