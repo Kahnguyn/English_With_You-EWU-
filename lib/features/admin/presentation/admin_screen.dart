@@ -12,6 +12,7 @@ class AdminScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final decks = ref.watch(adminDecksProvider).value;
     final lessons = ref.watch(adminLessonsProvider).value;
+    final readings = ref.watch(adminReadingsProvider).value;
     return Scaffold(
       appBar: AppBar(title: const Text('Quản trị nội dung')),
       body: ListView(
@@ -33,6 +34,15 @@ class AdminScreen extends ConsumerWidget {
               subtitle: Text(lessons == null ? 'Thêm, sửa, xóa bài và câu hỏi' : '${lessons.length} bài'),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push('/admin/grammar'),
+            ),
+          ),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.chrome_reader_mode),
+              title: const Text('Bài đọc'),
+              subtitle: Text(readings == null ? 'Thêm, sửa, xóa bài đọc chạm từ' : '${readings.length} bài'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push('/admin/readings'),
             ),
           ),
           const SizedBox(height: 16),

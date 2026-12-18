@@ -6,6 +6,7 @@ import '../../features/account/presentation/account_screen.dart';
 import '../../features/account/providers/profile_provider.dart';
 import '../../features/admin/data/admin_repository.dart';
 import '../../features/admin/presentation/admin_grammar_screens.dart';
+import '../../features/admin/presentation/admin_reading_screens.dart';
 import '../../features/admin/presentation/admin_screen.dart';
 import '../../features/admin/presentation/admin_vocabulary_screens.dart';
 import '../../features/auth/presentation/forgot_password_screen.dart';
@@ -115,6 +116,20 @@ final routerProvider = Provider<GoRouter>((ref) {
                         WordFormScreen(deckId: state.pathParameters['deckId']!, word: state.extra as AdminWord?),
                   ),
                 ],
+              ),
+            ],
+          ),
+          GoRoute(
+            path: 'readings',
+            builder: (_, _) => const AdminReadingsScreen(),
+            routes: [
+              // extra: AdminReading để sửa, hoặc số thứ tự gợi ý (int) cho bài mới.
+              GoRoute(
+                path: 'new',
+                builder: (_, state) => ReadingFormScreen(
+                  reading: state.extra is AdminReading ? state.extra as AdminReading : null,
+                  nextSortOrder: state.extra is int ? state.extra as int : 1,
+                ),
               ),
             ],
           ),

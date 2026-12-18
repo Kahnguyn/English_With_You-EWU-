@@ -124,6 +124,36 @@ class AdminExercise {
   final int sortOrder;
 }
 
+/// Một bài đọc (Phase 8.2), đủ các cột admin sửa được.
+class AdminReading {
+  const AdminReading({
+    required this.id,
+    required this.title,
+    required this.content,
+    required this.source,
+    this.level,
+    this.sortOrder = 0,
+  });
+
+  factory AdminReading.fromJson(Map<String, dynamic> json) => AdminReading(
+        id: json['id'] as String,
+        title: json['title'] as String,
+        content: json['content'] as String,
+        source: json['source'] as String,
+        level: json['level'] as String?,
+        sortOrder: json['sort_order'] as int? ?? 0,
+      );
+
+  final String id;
+  final String title;
+
+  /// Văn bản thường, các đoạn cách nhau bằng một dòng trống (cùng dạng màn đọc bài tách từ).
+  final String content;
+  final String source;
+  final String? level;
+  final int sortOrder;
+}
+
 /// `words(count)` trả về [{count: 20}]; bảng con rỗng có thể là danh sách rỗng.
 int _count(Object? rows) {
   if (rows is List && rows.isNotEmpty) return (rows.first as Map<String, dynamic>)['count'] as int? ?? 0;
@@ -237,6 +267,27 @@ class AdminRepository {
 
   Future<void> deleteExercise(String id) async {
     await _client.from('grammar_exercises').delete().eq('id', id).select('id').single();
+  }
+
+  Future<List<AdminReading>> fetchReadings() async {
+    final rows = await _client
+        .from('reading_passages')
+        .select('id, title, level, content, source, sort_order')
+        .order('sort_order', ascending: true);
+    return rows.map(AdminReading.fromJson).toList();
+  }
+
+  Future<void> saveReading(String? id, Map<String, Object?> fields) async {
+    if (id == null) {
+      await _client.from('reading_passages').insert(fields);
+    } else {
+      await _client.from('reading_passages').update(fields).eq('id', id).select('id').single();
+    }
+  }
+
+  /// Thẻ người học đã thêm từ bài này là thẻ riêng của họ, không bị xóa theo.
+  Future<void> deleteReading(String id) async {
+    await _client.from('reading_passages').delete().eq('id', id).select('id').single();
   }
 }
 

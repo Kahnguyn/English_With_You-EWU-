@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nhom4_ewu/features/admin/data/admin_repository.dart';
 import 'package:nhom4_ewu/features/admin/presentation/admin_grammar_screens.dart';
+import 'package:nhom4_ewu/features/admin/presentation/admin_reading_screens.dart';
 import 'package:nhom4_ewu/features/admin/presentation/admin_vocabulary_screens.dart';
 import 'package:nhom4_ewu/features/admin/providers/admin_providers.dart';
 import 'package:nhom4_ewu/features/auth/presentation/auth_form.dart';
@@ -33,6 +34,18 @@ class _FakeAdminRepo implements AdminRepository {
   }
 
   @override
+  Future<void> saveReading(String? id, Map<String, Object?> fields) async {
+    if (failWith != null) throw failWith!;
+    saved.add({...fields, 'id': id});
+  }
+
+  @override
+  Future<void> deleteReading(String id) async {
+    if (failWith != null) throw failWith!;
+    deleted.add(id);
+  }
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
@@ -52,6 +65,9 @@ Future<void> _pump(WidgetTester tester, Widget screen, _FakeAdminRepo repo) asyn
       adminRepositoryProvider.overrideWithValue(repo),
       adminDecksProvider.overrideWith((ref) async => const [AdminDeck(id: 'd1', title: 'Daily Life', wordCount: 3)]),
       adminWordsProvider.overrideWith((ref, deckId) async => _words),
+      adminReadingsProvider.overrideWith((ref) async => const [
+            AdminReading(id: 'r1', title: 'My Morning Routine', level: 'A1', content: 'One two.\n\nThree.', source: 'EWU tự viết', sortOrder: 1),
+          ]),
     ],
     child: MaterialApp(
       home: Builder(
@@ -219,5 +235,47 @@ void main() {
     expect(payload['accepted'], ['I drink coffee every morning']);
     expect(([...payload['tokens'] as List<String>]..sort()), ['I', 'coffee', 'drink', 'every', 'morning']);
     expect((payload['tokens'] as List<String>).join(' '), isNot('I drink coffee every morning'));
+  });
+
+  testWidgets('Bài đọc: danh sách hiện số đoạn; xóa nói rõ thẻ người học vẫn giữ', (tester) async {
+    final repo = _FakeAdminRepo();
+    await _pump(tester, const AdminReadingsScreen(), repo);
+    expect(find.text('My Morning Routine'), findsOneWidget);
+    expect(find.text('A1 · 2 đoạn · EWU tự viết'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Xóa bài đọc'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('vẫn giữ nguyên trong "Thẻ của tôi"'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Xóa'));
+    await tester.pumpAndSettle();
+    expect(repo.deleted, ['r1']);
+  });
+
+  testWidgets('Thêm bài đọc: bỏ trống báo lỗi; đủ thì lưu đúng cột, đếm đoạn và từ', (tester) async {
+    final repo = _FakeAdminRepo();
+    await _pump(tester, const ReadingFormScreen(nextSortOrder: 5), repo);
+
+    await tester.tap(find.byType(SubmitButton));
+    await tester.pumpAndSettle();
+    expect(find.text('Nhập tên bài'), findsOneWidget);
+    expect(find.text('Nhập nội dung'), findsOneWidget);
+    expect(repo.saved, isEmpty);
+
+    await tester.enterText(find.widgetWithText(TextFormField, 'Tên bài *'), ' At the Beach ');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Nội dung *'), 'I swim in the sea.\n\nIt is fun.');
+    await tester.pump();
+    expect(find.text('2 đoạn · 8 từ'), findsOneWidget);
+
+    await tester.ensureVisible(find.byType(SubmitButton));
+    await tester.tap(find.byType(SubmitButton));
+    await tester.pumpAndSettle();
+    expect(repo.saved.single, {
+      'title': 'At the Beach',
+      'level': null,
+      'source': 'EWU tự viết',
+      'content': 'I swim in the sea.\n\nIt is fun.',
+      'sort_order': 5,
+      'id': null,
+    });
   });
 }
