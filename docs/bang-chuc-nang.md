@@ -32,6 +32,10 @@ Cập nhật ngay khi một chức năng xong. Trạng thái chỉ ghi "Hoàn th
 | 26 | Tiến độ | Biểu đồ cột 7 ngày gần đây | Chưa hoàn thiện | 5 |
 | 27 | Toàn app | Báo lỗi và nút "Thử lại" khi mất mạng hoặc máy chủ không trả lời | Chưa hoàn thiện | 7 |
 | 28 | Nhắc học | Bật/tắt nhắc học, chọn giờ; điện thoại nhắc khi còn thẻ cần ôn, chạm vào mở thẳng màn ôn | Chưa hoàn thiện | 8.1 |
+| 29 | XP và huy hiệu | Cộng XP khi ôn thẻ (10) và trả lời đúng câu ngữ pháp (20); xem tổng XP và XP hôm nay | Chưa hoàn thiện | 8.4 |
+| 30 | XP và huy hiệu | 6 huy hiệu theo mốc, hộp thoại chúc mừng, lưới huy hiệu (đã nhận / chưa nhận) | Chưa hoàn thiện | 8.4 |
+
+**Ghi chú Phase 8.4 (18/12/2026):** chức năng 29, 30 chạy đúng trên máy ảo Android 17 (bản debug và APK release) với Supabase chung của nhóm; chưa thử trên điện thoại thật.
 
 **Ghi chú Phase 8.1 (17/12/2026):** chức năng 28 chạy đúng trên máy ảo Android 17; chưa thử trên điện thoại thật.
 
