@@ -6,10 +6,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/widgets/async_view.dart';
 import '../../account/providers/profile_provider.dart';
+import '../../gamification/data/badge_repository.dart';
+import '../../gamification/presentation/badge_widgets.dart';
+import '../../gamification/providers/badge_providers.dart';
 import '../domain/streak.dart';
 import '../providers/dashboard_providers.dart';
 
-/// Tab "Tiến độ": streak hiện tại và dài nhất, số từ đã thuộc, tổng thời gian học, biểu đồ 7 ngày.
+/// Tab "Tiến độ": streak hiện tại và dài nhất, số từ đã thuộc, tổng thời gian học, XP, biểu đồ 7 ngày, huy hiệu.
 class ProgressScreen extends ConsumerWidget {
   const ProgressScreen({super.key});
 
@@ -28,6 +31,7 @@ class ProgressScreen extends ConsumerWidget {
         builder: (d) => RefreshIndicator(
           onRefresh: () {
             reloadProfileIfFailed(ref);
+            ref.invalidate(badgesProvider);
             return waitForReload(ref.refresh(dashboardProvider.future));
           },
           child: ListView(
@@ -48,8 +52,18 @@ class ProgressScreen extends ConsumerWidget {
                   _StatTile(icon: Icons.timer, value: formatStudyTime(d.totalStudyMs), label: 'Tổng thời gian học'),
                 ],
               ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  _StatTile(icon: Icons.bolt, value: '${d.totalXp} XP', label: 'Tổng XP'),
+                  const SizedBox(width: 12),
+                  _StatTile(icon: Icons.today, value: '${d.todayStat.xp} XP', label: 'XP hôm nay'),
+                ],
+              ),
               const SizedBox(height: 16),
               _WeekChart(dashboard: d),
+              const SizedBox(height: 16),
+              const _BadgesCard(),
             ],
           ),
         ),
@@ -179,6 +193,44 @@ class _WeekChart extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text('Hôm nay: ${today.activities} lượt · ${formatStudyTime(today.studyMs)}'),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Lưới huy hiệu. Tải riêng với số liệu ở trên: lỗi ở đây không che mất streak và biểu đồ.
+class _BadgesCard extends ConsumerWidget {
+  const _BadgesCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final badges = ref.watch(badgesProvider);
+    final earned = badges.value?.where((b) => b.earned).length;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              earned == null ? 'Huy hiệu' : 'Huy hiệu ($earned/${badges.value!.length})',
+              style: theme.textTheme.titleMedium,
+            ),
+            const SizedBox(height: 12),
+            switch (badges) {
+              AsyncData<List<BadgeStatus>>(:final value) when value.isEmpty => const Text('Chưa có huy hiệu nào.'),
+              AsyncData<List<BadgeStatus>>(:final value) => BadgeGrid(badges: value),
+              AsyncError() => Row(
+                  children: [
+                    const Expanded(child: Text('Chưa tải được huy hiệu.')),
+                    TextButton(onPressed: () => ref.invalidate(badgesProvider), child: const Text('Thử lại')),
+                  ],
+                ),
+              _ => const Center(child: CircularProgressIndicator()),
+            },
           ],
         ),
       ),

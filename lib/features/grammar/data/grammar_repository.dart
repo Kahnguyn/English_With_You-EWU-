@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/supabase/supabase_setup.dart';
+import '../../gamification/domain/gamification.dart';
 
 /// Dạng câu hỏi app biết hiển thị. Thêm dạng mới: thêm vào đây và vào màn làm bài, không cần đổi bảng.
 const supportedExerciseTypes = {'fill_blank', 'reorder', 'multiple_choice'};
@@ -140,7 +141,7 @@ class GrammarRepository {
     ];
   }
 
-  /// Lưu một câu đã trả lời (lần làm bài + thống kê ngày) trong một transaction trên máy chủ.
+  /// Lưu một câu đã trả lời (lần làm bài + thống kê ngày + XP) trong một transaction trên máy chủ.
   Future<void> recordAttempt({
     required String exerciseId,
     required String answer,
@@ -152,6 +153,7 @@ class GrammarRepository {
         'p_answer': answer,
         'p_is_correct': isCorrect,
         'p_duration_ms': durationMs,
+        'p_xp': xpForExercise(isCorrect: isCorrect),
       });
 }
 

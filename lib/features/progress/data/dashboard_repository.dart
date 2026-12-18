@@ -5,7 +5,7 @@ import '../../../core/supabase/supabase_setup.dart';
 import '../../flashcard/domain/sm2.dart';
 import '../domain/streak.dart';
 
-/// Chỗ duy nhất dashboard đọc Supabase: bảng `daily_stats` và số từ đã thuộc.
+/// Chỗ duy nhất dashboard đọc Supabase: bảng `daily_stats`, số từ đã thuộc và số lần ôn.
 class DashboardRepository {
   DashboardRepository(this._client);
 
@@ -17,7 +17,7 @@ class DashboardRepository {
   Future<List<DailyStat>> fetchDailyStats(String userId) async {
     final rows = await _client
         .from('daily_stats')
-        .select('stat_date, cards_reviewed, exercises_done, study_ms')
+        .select('stat_date, cards_reviewed, exercises_done, study_ms, xp')
         .eq('user_id', userId)
         .order('stat_date', ascending: true);
     return [
@@ -27,6 +27,7 @@ class DashboardRepository {
           cardsReviewed: r['cards_reviewed'] as int,
           exercisesDone: r['exercises_done'] as int,
           studyMs: (r['study_ms'] as num).toInt(),
+          xp: (r['xp'] as num?)?.toInt() ?? 0,
         ),
     ];
   }
@@ -34,6 +35,9 @@ class DashboardRepository {
   /// Đếm trên máy chủ, cùng điều kiện với isMastered(): interval_days >= masteredIntervalDays.
   Future<int> countMastered(String userId) =>
       _client.from('user_cards').count().eq('user_id', userId).gte('interval_days', masteredIntervalDays);
+
+  /// Tổng số lần ôn thẻ từ trước tới nay (huy hiệu "Bước đầu tiên"); đếm trên máy chủ.
+  Future<int> countReviews(String userId) => _client.from('review_logs').count().eq('user_id', userId);
 
   /// "2026-12-16" → DateTime.utc(2026, 12, 16), cùng dạng với studyDay(). DateTime.parse sẽ cho giờ máy.
   static DateTime _date(String value) {
