@@ -40,7 +40,7 @@ Cập nhật ngay khi một chức năng xong. Trạng thái chỉ ghi "Hoàn th
 | 36 | Quản trị | Thêm, sửa, xóa bài đọc | Chưa hoàn thiện | 8.5 |
 | 37 | Quản trị | Chỉ admin vào được và sửa được nội dung chung (router + RLS) | Chưa hoàn thiện | 8.5 |
 
-**Ghi chú Phase 8.5 (18/12/2026):** chức năng 34, 35, 37 chạy đúng trên máy ảo Android 17 (bản debug và APK release) với Supabase chung: admin thêm từ, người học thấy ngay. Chức năng 36 (bài đọc) thêm sau khi gộp Phase 8.2. Chưa chạy `supabase/tests/admin_check.sql` trên DB chung, chưa thử điện thoại thật.
+**Ghi chú Phase 8.5 (18/12/2026):** chức năng 34–37 chạy đúng trên máy ảo Android 17 với Supabase chung: admin thêm từ, câu hỏi, bài đọc và người học thấy ngay (34, 35, 37 thử cả APK release). Chưa chạy `supabase/tests/admin_check.sql` trên DB chung, chưa thử điện thoại thật.
 
 **Ghi chú Phase 8.2 & 8.3 (17/12/2026):** chức năng 29–31 đã qua `flutter analyze`, 222/222 test tự động và **đã chạy trọn luồng trên máy ảo Android 17 bằng APK release nối tới Supabase thật của nhóm** (đã chụp 10 ảnh minh chứng ở `docs/screenshots/phase-08-2/` và `phase-08-3/`). Vẫn để "Chưa hoàn thiện" cho tới khi chạy kiểm chứng trên điện thoại Android thật (giống quy ước Phase 7 & 8.1).
 
