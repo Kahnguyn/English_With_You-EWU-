@@ -9,11 +9,15 @@ import 'package:nhom4_ewu/features/auth/presentation/forgot_password_screen.dart
 import 'package:nhom4_ewu/features/auth/presentation/login_screen.dart';
 import 'package:nhom4_ewu/features/auth/presentation/signup_screen.dart';
 import 'package:nhom4_ewu/features/auth/providers/auth_providers.dart';
+import 'package:nhom4_ewu/features/dictionary/data/dictionary_repository.dart';
+import 'package:nhom4_ewu/features/dictionary/domain/dictionary_entry.dart';
+import 'package:nhom4_ewu/features/dictionary/providers/dictionary_providers.dart';
 import 'package:nhom4_ewu/features/flashcard/data/flashcard_repository.dart';
 import 'package:nhom4_ewu/features/flashcard/domain/sm2.dart';
 import 'package:nhom4_ewu/features/flashcard/presentation/card_form_screen.dart';
 import 'package:nhom4_ewu/features/flashcard/presentation/my_cards_screen.dart';
 import 'package:nhom4_ewu/features/flashcard/presentation/review_screen.dart';
+import 'package:nhom4_ewu/features/flashcard/presentation/word_sheet.dart';
 import 'package:nhom4_ewu/features/flashcard/providers/flashcard_providers.dart';
 import 'package:nhom4_ewu/features/grammar/data/grammar_repository.dart';
 import 'package:nhom4_ewu/features/grammar/presentation/grammar_screen.dart';
@@ -23,6 +27,10 @@ import 'package:nhom4_ewu/features/grammar/providers/grammar_providers.dart';
 import 'package:nhom4_ewu/features/progress/domain/streak.dart';
 import 'package:nhom4_ewu/features/progress/presentation/progress_screen.dart';
 import 'package:nhom4_ewu/features/progress/providers/dashboard_providers.dart';
+import 'package:nhom4_ewu/features/reading/data/reading_repository.dart';
+import 'package:nhom4_ewu/features/reading/presentation/reading_list_screen.dart';
+import 'package:nhom4_ewu/features/reading/presentation/reading_screen.dart';
+import 'package:nhom4_ewu/features/reading/providers/reading_providers.dart';
 import 'package:nhom4_ewu/features/today/presentation/today_screen.dart';
 import 'package:nhom4_ewu/features/vocabulary/presentation/vocabulary_screen.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show Session;
@@ -57,6 +65,18 @@ const List<GrammarLesson> lessons = [
   ),
 ];
 
+const List<ReadingPassage> passages = [
+  ReadingPassage(
+    id: 'r1',
+    title: 'A Weekend Trip to Da Lat – Chuyến đi cuối tuần lên Đà Lạt',
+    level: 'A2',
+    content:
+        'Last weekend, my friends and I went on a short trip to Da Lat. We made a reservation at a small hotel.\n\n'
+        'Our bus home had a one-hour delay, so we were a little tired.',
+    source: 'EWU tự viết',
+  ),
+];
+
 final Map<String, Widget> screens = {
   'Đăng nhập': const LoginScreen(),
   'Đăng ký': const SignUpScreen(),
@@ -72,6 +92,14 @@ final Map<String, Widget> screens = {
   'Làm bài': const PracticeScreen(lessonId: 'l1'),
   'Tiến độ': const ProgressScreen(),
   'Tài khoản': const AccountScreen(),
+  'Danh sách bài đọc': const ReadingListScreen(),
+  'Bài đọc': const ReadingScreen(passageId: 'r1'),
+  'Bảng từ WordSheet': const Scaffold(
+    body: WordSheet(
+      term: 'environmentally',
+      example: 'We are trying to choose products that are more environmentally friendly than before.',
+    ),
+  ),
 };
 
 Future<void> showScreen(
@@ -118,6 +146,23 @@ Future<void> showScreen(
           ];
         }),
         myWordsProvider.overrideWith((ref) async => const [longWord]),
+        knownTermsProvider.overrideWith((ref) async => const {'reservation', 'delay'}),
+        readingPassagesProvider.overrideWith((ref) async => passages),
+        readingPassageProvider.overrideWith((ref, id) async => passages.first),
+        dictionaryLookupProvider.overrideWith((ref, term) async {
+          return const DictionaryLookupResult.found(
+            DictionaryEntry(
+              word: 'environmentally',
+              phonetic: '/ɪnˌvaɪrənˈmentəli/',
+              meanings: [
+                DictionaryMeaning(
+                  partOfSpeech: 'adverb',
+                  definition: 'In a way that relates to the natural world and the impact of human activity.',
+                ),
+              ],
+            ),
+          );
+        }),
         reviewQueueProvider.overrideWith((ref, deckId) async {
           return const [
             ReviewCard(

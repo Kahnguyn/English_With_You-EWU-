@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/widgets/async_view.dart';
 import '../../account/providers/profile_provider.dart';
 import '../../flashcard/data/flashcard_repository.dart';
+import '../../flashcard/domain/term.dart';
+import '../../flashcard/presentation/word_sheet.dart';
 import '../../flashcard/providers/flashcard_providers.dart';
 
 /// Tab "Từ vựng": shared decks and "Thẻ của tôi", each with word and due counts.
@@ -38,11 +40,92 @@ class VocabularyScreen extends ConsumerWidget {
                   label: Text(due == 0 ? 'Hôm nay hết thẻ cần ôn' : 'Ôn tất cả thẻ đến hạn ($due)'),
                 ),
                 const SizedBox(height: 16),
+                const _DictionarySearchBar(),
+                const SizedBox(height: 12),
+                const _ReadingEntry(),
+                const SizedBox(height: 12),
                 for (final deck in list) _DeckTile(deck: deck),
               ],
             ),
           );
         },
+      ),
+    );
+  }
+}
+
+/// Ô tra từ điển ở tab Từ vựng (Phase 8.3): mở cùng WordSheet như bài đọc.
+class _DictionarySearchBar extends StatefulWidget {
+  const _DictionarySearchBar();
+
+  @override
+  State<_DictionarySearchBar> createState() => _DictionarySearchBarState();
+}
+
+class _DictionarySearchBarState extends State<_DictionarySearchBar> {
+  final _controller = TextEditingController();
+  String? _error;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _search() {
+    final String? normalized = normalizeTerm(_controller.text);
+    if (normalized == null) {
+      setState(() => _error = 'Nhập một từ tiếng Anh để tra');
+      return;
+    }
+    setState(() => _error = null);
+    FocusScope.of(context).unfocus();
+    showWordSheet(context, term: normalized, defaultSource: 'user');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return TextField(
+      controller: _controller,
+      textInputAction: TextInputAction.search,
+      onSubmitted: (_) => _search(),
+      onChanged: (_) {
+        if (_error != null) {
+          setState(() => _error = null);
+        }
+      },
+      decoration: InputDecoration(
+        labelText: 'Tra từ điển tiếng Anh',
+        hintText: 'vd: habit, deadline...',
+        errorText: _error,
+        prefixIcon: const Icon(Icons.search),
+        suffixIcon: IconButton(
+          icon: const Icon(Icons.arrow_forward),
+          tooltip: 'Tra từ',
+          onPressed: _search,
+        ),
+        border: const OutlineInputBorder(),
+      ),
+    );
+  }
+}
+
+/// Lối vào danh sách bài đọc (Phase 8.2).
+class _ReadingEntry extends StatelessWidget {
+  const _ReadingEntry();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: ListTile(
+        leading: Icon(Icons.chrome_reader_mode, color: theme.colorScheme.primary),
+        title: const Text('Bài đọc'),
+        subtitle: const Text('Đọc bài, chạm từ để thêm vào flashcard'),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => context.push('/vocabulary/readings'),
       ),
     );
   }
