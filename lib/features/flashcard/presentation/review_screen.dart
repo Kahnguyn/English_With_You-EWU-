@@ -8,7 +8,9 @@ import '../../../core/tts/speaker.dart';
 import '../../../core/widgets/async_view.dart';
 import '../../account/providers/profile_provider.dart';
 import '../../../core/utils/study_day.dart';
+import '../../gamification/presentation/badge_widgets.dart';
 import '../data/flashcard_repository.dart';
+import '../../gamification/domain/gamification.dart';
 import '../domain/sm2.dart';
 import '../providers/flashcard_providers.dart';
 
@@ -171,7 +173,10 @@ class _ReviewSessionState extends ConsumerState<_ReviewSession> {
   @override
   Widget build(BuildContext context) {
     if (_done) {
-      return _Summary(count: _cards.length, elapsed: _sessionWatch.elapsed, ratings: _ratings);
+      // Hết lượt ôn: xét huy hiệu mới và chúc mừng nếu có.
+      return BadgeCheck(
+        child: _Summary(count: _cards.length, elapsed: _sessionWatch.elapsed, ratings: _ratings),
+      );
     }
     final card = _cards[_index];
     final previews = _previews(card);
@@ -357,6 +362,7 @@ class _Summary extends StatelessWidget {
             const SizedBox(height: 16),
             Text('Đã ôn $count thẻ', style: theme.textTheme.titleMedium),
             Text('Thời gian: ${formatDuration(elapsed)}', style: theme.textTheme.titleMedium),
+            Text('+${count * xpForReview()} XP', style: theme.textTheme.titleMedium?.copyWith(color: theme.colorScheme.primary)),
             const SizedBox(height: 12),
             Text(
               [for (final r in ReviewRating.values) '${r.label}: ${ratings[r] ?? 0}'].join('   '),

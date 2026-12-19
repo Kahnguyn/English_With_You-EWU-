@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/widgets/async_view.dart';
 import '../../flashcard/presentation/review_screen.dart' show formatDuration;
+import '../../gamification/domain/gamification.dart';
+import '../../gamification/presentation/badge_widgets.dart';
 import '../data/grammar_repository.dart';
 import '../domain/grading.dart';
 import '../providers/grammar_providers.dart';
@@ -172,7 +174,10 @@ class _PracticeSessionState extends ConsumerState<_PracticeSession> {
   @override
   Widget build(BuildContext context) {
     if (_done) {
-      return _Result(correct: _correct, total: _exercises.length, elapsed: _sessionWatch.elapsed, onRestart: _restart);
+      // Hết bài: xét huy hiệu mới (vd hoàn thành 3 bài) và chúc mừng nếu có.
+      return BadgeCheck(
+        child: _Result(correct: _correct, total: _exercises.length, elapsed: _sessionWatch.elapsed, onRestart: _restart),
+      );
     }
     final exercise = _exercise;
     final theme = Theme.of(context);
@@ -441,6 +446,7 @@ class _Result extends StatelessWidget {
             const SizedBox(height: 16),
             Text('Đúng $correct/$total câu', style: theme.textTheme.titleLarge),
             Text('Thời gian: ${formatDuration(elapsed)}', style: theme.textTheme.titleMedium),
+            Text('+${correct * xpForExercise(isCorrect: true)} XP', style: theme.textTheme.titleMedium?.copyWith(color: theme.colorScheme.primary)),
             const SizedBox(height: 8),
             Text(
               good ? 'Làm tốt lắm!' : 'Đọc lại lý thuyết rồi làm lại nhé.',
