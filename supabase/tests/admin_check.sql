@@ -54,7 +54,9 @@ begin
 end $$;
 
 -- 2) As the admin: the same writes work.
+reset role;
 select set_config('request.jwt.claims', json_build_object('sub', (select id from auth.users where email = 'admin@example.com'), 'role', 'authenticated')::text, true);
+set local role authenticated;
 do $$
 declare
   deck uuid; w uuid; lesson uuid; n int;
