@@ -117,7 +117,14 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: 'decks',
             builder: (_, _) => const AdminDecksScreen(),
             routes: [
-              GoRoute(path: 'new', builder: (_, state) => DeckFormScreen(deck: state.extra as AdminDeck?)),
+              // extra: AdminDeck để sửa, hoặc số thứ tự gợi ý (int) cho bộ mới.
+              GoRoute(
+                path: 'new',
+                builder: (_, state) => DeckFormScreen(
+                  deck: state.extra is AdminDeck ? state.extra as AdminDeck : null,
+                  nextSortOrder: state.extra is int ? state.extra as int : 1,
+                ),
+              ),
               GoRoute(
                 path: ':deckId',
                 builder: (_, state) => AdminWordsScreen(deckId: state.pathParameters['deckId']!),
@@ -149,7 +156,14 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: 'grammar',
             builder: (_, _) => const AdminLessonsScreen(),
             routes: [
-              GoRoute(path: 'new', builder: (_, state) => LessonFormScreen(lesson: state.extra as AdminLesson?)),
+              // extra: AdminLesson để sửa, hoặc số thứ tự gợi ý (int) cho bài mới.
+              GoRoute(
+                path: 'new',
+                builder: (_, state) => LessonFormScreen(
+                  lesson: state.extra is AdminLesson ? state.extra as AdminLesson : null,
+                  nextSortOrder: state.extra is int ? state.extra as int : 1,
+                ),
+              ),
               GoRoute(
                 path: ':lessonId',
                 builder: (_, state) => AdminExercisesScreen(lessonId: state.pathParameters['lessonId']!),

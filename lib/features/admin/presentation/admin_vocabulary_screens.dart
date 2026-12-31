@@ -19,7 +19,11 @@ class AdminDecksScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Bộ từ vựng')),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => context.push('/admin/decks/new'),
+        // Bộ mới mặc định đứng cuối danh sách.
+        onPressed: () => context.push(
+          '/admin/decks/new',
+          extra: (ref.read(adminDecksProvider).value?.fold<int>(0, (m, d) => d.sortOrder > m ? d.sortOrder : m) ?? 0) + 1,
+        ),
         icon: const Icon(Icons.add),
         label: const Text('Thêm bộ từ'),
       ),
@@ -69,9 +73,12 @@ class AdminDecksScreen extends ConsumerWidget {
 
 /// Thêm bộ từ chung, hoặc sửa [deck].
 class DeckFormScreen extends ConsumerStatefulWidget {
-  const DeckFormScreen({super.key, this.deck});
+  const DeckFormScreen({super.key, this.deck, this.nextSortOrder = 1});
 
   final AdminDeck? deck;
+
+  /// Thứ tự gợi ý cho bộ mới.
+  final int nextSortOrder;
 
   @override
   ConsumerState<DeckFormScreen> createState() => _DeckFormScreenState();
@@ -81,7 +88,7 @@ class _DeckFormScreenState extends ConsumerState<DeckFormScreen> with AdminFormS
   late final _title = TextEditingController(text: widget.deck?.title);
   late final _description = TextEditingController(text: widget.deck?.description);
   late final _level = TextEditingController(text: widget.deck?.level);
-  late final _order = TextEditingController(text: '${widget.deck?.sortOrder ?? 0}');
+  late final _order = TextEditingController(text: '${widget.deck?.sortOrder ?? widget.nextSortOrder}');
 
   bool get _isEdit => widget.deck != null;
 
