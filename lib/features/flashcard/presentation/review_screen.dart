@@ -87,6 +87,8 @@ class _ReviewSessionState extends ConsumerState<_ReviewSession> {
 
   /// Người dùng vừa bấm Khó / Vừa / Dễ: lưu lên máy chủ rồi chuyển sang thẻ kế tiếp.
   Future<void> _rate(ReviewCard card, CardSchedule next, ReviewRating rating) async {
+    // Lần bấm thứ hai có thể tới trước khi nút kịp bị làm mờ, nên phải tự kiểm tra cờ.
+    if (_saving) return;
     // Khóa 3 nút trong lúc lưu để không bấm được hai lần.
     setState(() {
       _saving = true;

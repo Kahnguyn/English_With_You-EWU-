@@ -282,6 +282,15 @@
       //   "sender_name": "Admin"
       // },
 
+      // The app asks for a 6-digit code, so the reset email must send {{ .Token }} instead of a link.
+      // Local stack only: set the same template on the dashboard for the cloud project.
+      "template": {
+        "recovery": {
+          "subject": "Mã đặt lại mật khẩu EWU",
+          "content_path": "./supabase/templates/recovery.html"
+        }
+      },
+
       // Uncomment to customize email template
       // "template": {
       //   "invite": {

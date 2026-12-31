@@ -92,6 +92,18 @@ final routerProvider = Provider<GoRouter>((ref) {
     initialLocation: _tabs.first.path,
     refreshListenable: refresh,
     redirect: (_, state) => _redirect(ref, state),
+    errorBuilder: (context, _) => Scaffold(
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('Không tìm thấy trang'),
+            const SizedBox(height: 16),
+            FilledButton(onPressed: () => context.go(_tabs.first.path), child: const Text('Về trang Hôm nay')),
+          ],
+        ),
+      ),
+    ),
     routes: [
       GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
       GoRoute(path: '/signup', builder: (_, _) => const SignUpScreen()),
