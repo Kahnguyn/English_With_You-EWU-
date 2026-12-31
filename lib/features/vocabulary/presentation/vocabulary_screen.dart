@@ -145,6 +145,8 @@ class _DeckTileState extends ConsumerState<_DeckTile> {
 
   /// Bấm "Học bộ này": tạo thẻ cho mọi từ trong bộ rồi mở màn hình ôn.
   Future<void> _start() async {
+    // Lần bấm thứ hai có thể tới trước khi nút kịp bị làm mờ, nên phải tự kiểm tra cờ.
+    if (_starting) return;
     setState(() {
       _starting = true;
     });
