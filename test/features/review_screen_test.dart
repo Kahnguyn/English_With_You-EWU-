@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -13,6 +15,9 @@ class _FakeRepo implements FlashcardRepository {
   final saved = <({String cardId, ReviewRating rating, CardSchedule next, int durationMs})>[];
   var fail = false;
 
+  /// When set, saving stays in progress until it completes, like a real network call.
+  Completer<void>? gate;
+
   @override
   Future<void> recordReview({
     required String cardId,
@@ -22,7 +27,12 @@ class _FakeRepo implements FlashcardRepository {
   }) async {
     if (fail) throw Exception('offline');
     saved.add((cardId: cardId, rating: rating, next: next, durationMs: durationMs));
+    await gate?.future;
   }
+
+  /// false = the first request is still on its way, as on a real server.
+  @override
+  Future<bool> wasReviewSaved({required String cardId, required DateTime dueAt}) async => false;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -102,6 +112,21 @@ void main() {
   testWidgets('nothing due: empty message', (tester) async {
     await _pump(tester, const []);
     expect(find.text('Hôm nay hết thẻ cần ôn. Quay lại vào ngày mai nhé!'), findsOneWidget);
+  });
+
+  testWidgets('double tap before the rebuild: one review, no skipped card', (tester) async {
+    final repo = await _pump(tester, [_newCard, _oldCard]);
+    await tester.tap(find.text('Lật thẻ xem nghĩa'));
+    await tester.pumpAndSettle();
+
+    repo.gate = Completer<void>();
+    await tester.tap(find.text('Vừa'));
+    await tester.tap(find.text('Vừa')); // no pump in between: the button is not disabled yet
+    repo.gate!.complete();
+    await tester.pumpAndSettle();
+
+    expect(repo.saved.map((r) => r.cardId), ['c1']);
+    expect(find.text('2/2'), findsOneWidget);
   });
 
   testWidgets('save fails: message shown, the same card stays', (tester) async {
