@@ -173,14 +173,22 @@ class _TappableParagraphState extends State<TappableParagraph> {
       TextSpan(
         style: base,
         children: [
-          for (int i = 0; i < tokens.length; i++)
-            TextSpan(
-              text: tokens[i].text,
-              recognizer: _recognizers[i],
-              style: tokens[i].isWord && widget.known.contains(normalizeTerm(tokens[i].text)) ? knownStyle : null,
-            ),
+          for (int i = 0; i < tokens.length; i++) _buildTokenSpan(tokens[i], _recognizers[i], knownStyle),
         ],
       ),
+    );
+  }
+
+  TextSpan _buildTokenSpan(ReadingToken token, TapGestureRecognizer? recognizer, TextStyle knownStyle) {
+    if (!token.isWord) {
+      return TextSpan(text: token.text);
+    }
+    final bool isKnown = widget.known.contains(normalizeTerm(token.text));
+    return TextSpan(
+      text: token.text,
+      recognizer: recognizer,
+      semanticsLabel: isKnown ? '${token.text} (đã có)' : null,
+      style: isKnown ? knownStyle : null,
     );
   }
 }

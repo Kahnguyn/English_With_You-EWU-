@@ -144,8 +144,12 @@ void main() {
       // Từ "habit" đã có trong flashcard → được tô nền; từ "Breakfast" chưa có → không tô nền.
       final TextSpan? habitSpan = _findParagraphSpan(tester, 'habit');
       final TextSpan? breakfastSpan = _findParagraphSpan(tester, 'Breakfast');
+      final TextSpan? periodSpan = _findParagraphSpan(tester, '.');
       expect(habitSpan?.style?.backgroundColor, isNotNull);
+      expect(habitSpan?.semanticsLabel, 'habit (đã có)');
       expect(breakfastSpan?.style?.backgroundColor, isNull);
+      expect(breakfastSpan?.semanticsLabel, isNull);
+      expect(periodSpan?.semanticsLabel, isNull);
 
       // Chạm "Breakfast" → mở WordSheet với từ đã chuẩn hóa và câu ví dụ.
       _tapSpanWord(tester, 'Breakfast');
