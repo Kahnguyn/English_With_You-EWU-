@@ -155,6 +155,31 @@ class GrammarRepository {
         'p_duration_ms': durationMs,
         'p_xp': xpForExercise(isCorrect: isCorrect),
       });
+
+  /// Hỏi máy chủ: lần làm bài vừa rồi đã được ghi chưa? Dùng trước khi gửi lại, để không ghi thành hai lần.
+  ///
+  /// So [answer] và [durationMs] (thời gian làm, tính bằng mili giây) với lần làm MỚI NHẤT của câu này.
+  /// Hai lần làm khác nhau gần như không thể trùng cả đáp án lẫn từng mili giây.
+  /// RLS chỉ cho đọc các dòng của chính người dùng nên không cần lọc theo người dùng.
+  Future<bool> wasAttemptSaved({
+    required String exerciseId,
+    required String answer,
+    required int durationMs,
+  }) async {
+    final List<Map<String, dynamic>> rows = await _client
+        .from('exercise_attempts')
+        .select('answer, duration_ms')
+        .eq('exercise_id', exerciseId)
+        .order('id', ascending: false)
+        .limit(1);
+    if (rows.isEmpty) {
+      return false;
+    }
+    final Map<String, dynamic> latest = rows.first;
+    final String savedAnswer = latest['answer'] as String;
+    // startsWith chứ không phải ==, vì máy chủ chỉ giữ 500 ký tự đầu của đáp án.
+    return latest['duration_ms'] == durationMs && answer.startsWith(savedAnswer);
+  }
 }
 
 final grammarRepositoryProvider =
