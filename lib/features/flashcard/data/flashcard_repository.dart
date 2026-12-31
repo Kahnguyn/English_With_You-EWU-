@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/supabase/supabase_setup.dart';
 import '../../gamification/domain/gamification.dart';
 import '../domain/sm2.dart';
+import '../domain/term.dart';
 
 /// Id used for the virtual deck "Thẻ của tôi": the user's own words (owner_id = user, deck_id null).
 const myCardsDeckId = 'mine';
@@ -155,10 +156,13 @@ int totalDue(List<DeckSummary> decks) {
   return totalOldCards + limitNewCards(totalNewCards, remainingNewCards);
 }
 
+/// Câu báo khi thêm một từ đã có thẻ.
+const String duplicateCardMessage = 'Bạn đã có thẻ cho từ này rồi.';
+
 /// Error text for the flashcard screens.
 String flashcardErrorMessage(Object error) {
   if (error is PostgrestException) {
-    if (error.code == '23505') return 'Bạn đã có thẻ cho từ này rồi.';
+    if (error.code == '23505') return duplicateCardMessage;
     return 'Máy chủ báo lỗi, thử lại sau.';
   }
   return 'Không kết nối được. Kiểm tra mạng rồi thử lại.';
@@ -337,7 +341,7 @@ class FlashcardRepository {
   Future<void> addWord(String userId, Map<String, String?> fields, {String source = 'user'}) =>
       _client.from('words').insert({...fields, 'owner_id': userId, 'source': source});
 
-  /// Từ người dùng ĐÃ CÓ trong flashcard, viết thường: từ trong "Thẻ của tôi" và từ của bộ chung đã bắt đầu học.
+  /// Từ người dùng ĐÃ CÓ trong flashcard, đã chuẩn hóa bằng [normalizeTerm]: từ trong "Thẻ của tôi" và từ của bộ chung đã bắt đầu học.
   /// Từ của bộ chung chưa học không tính. Dùng để báo "Đã có trong flashcard" và tô từ trong bài đọc.
   Future<Set<String>> fetchKnownTerms(String userId) async {
     // Từ tự tạo luôn có thẻ (trigger enroll_own_word), nên đọc user_cards là đủ cả hai loại.
@@ -347,7 +351,9 @@ class FlashcardRepository {
     final Set<String> terms = {};
     for (final Map<String, dynamic> row in rows) {
       final Map<String, dynamic> word = row['words'] as Map<String, dynamic>;
-      terms.add((word['term'] as String).trim().toLowerCase());
+      final String term = word['term'] as String;
+      // Thẻ tạo từ trước có thể chưa chuẩn hóa ("Habit."), nên chuẩn hóa lại ở đây thì mới so trùng đúng.
+      terms.add(normalizeTerm(term) ?? term.trim().toLowerCase());
     }
     return terms;
   }
