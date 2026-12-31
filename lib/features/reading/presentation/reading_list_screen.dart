@@ -22,7 +22,7 @@ class ReadingListScreen extends ConsumerWidget {
         isEmpty: (list) => list.isEmpty,
         emptyText: 'Chưa có bài đọc nào.',
         builder: (list) => RefreshIndicator(
-          onRefresh: () => ref.refresh(readingPassagesProvider.future),
+          onRefresh: () => waitForReload(ref.refresh(readingPassagesProvider.future)),
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
