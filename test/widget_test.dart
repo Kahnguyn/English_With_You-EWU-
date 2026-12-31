@@ -66,6 +66,17 @@ void main() {
     expect(_location(c), '/login');
   });
 
+  testWidgets('unknown path: Vietnamese "not found" page with a way back', (tester) async {
+    final c = await _pumpApp(tester, signedIn: true);
+    c.read(routerProvider).go('/khong-co');
+    await tester.pumpAndSettle();
+    expect(find.text('Không tìm thấy trang'), findsOneWidget);
+
+    await tester.tap(find.text('Về trang Hôm nay'));
+    await tester.pumpAndSettle();
+    expect(_location(c), '/today');
+  });
+
   testWidgets('signed in: opens on Hôm nay and switches between the 5 tabs', (tester) async {
     await _pumpApp(tester, signedIn: true);
 
