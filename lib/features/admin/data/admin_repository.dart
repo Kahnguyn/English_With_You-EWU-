@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/supabase/supabase_setup.dart';
+import '../../../core/utils/server_error.dart';
 
 /// Một bộ từ chung (owner_id null) kèm số từ.
 class AdminDeck {
@@ -168,6 +169,7 @@ String adminErrorMessage(Object error) {
     if (error.code == 'PGRST116') return 'Không tìm thấy mục này hoặc bạn không có quyền sửa.';
     return 'Máy chủ báo lỗi, thử lại sau.';
   }
+  if (isServerError(error)) return 'Máy chủ báo lỗi, thử lại sau.';
   return 'Không kết nối được. Kiểm tra mạng rồi thử lại.';
 }
 

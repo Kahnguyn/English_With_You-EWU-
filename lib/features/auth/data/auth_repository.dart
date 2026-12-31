@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/supabase/supabase_setup.dart';
+import '../../../core/utils/server_error.dart';
 
 /// Wraps Supabase Auth. Screens and providers never call `client.auth` themselves.
 class AuthRepository {
@@ -46,6 +47,10 @@ final authRepositoryProvider =
 
 /// Turns any auth error into a short Vietnamese sentence for the user.
 String authErrorMessage(Object error) {
+  // Máy chủ trả lời mã 5xx cũng là AuthRetryableFetchException, nhưng không phải lỗi mạng.
+  if (error is AuthRetryableFetchException && isServerError(error)) {
+    return 'Máy chủ báo lỗi, thử lại sau.';
+  }
   if (error is SocketException || error is AuthRetryableFetchException) {
     return 'Không có kết nối mạng. Kiểm tra mạng rồi thử lại.';
   }

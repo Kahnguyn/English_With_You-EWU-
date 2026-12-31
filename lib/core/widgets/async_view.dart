@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../utils/server_error.dart';
+
 /// Shows the 4 states every data screen needs: loading, error (with retry), empty, data.
 class AsyncView<T> extends StatelessWidget {
   const AsyncView({
@@ -23,8 +25,10 @@ class AsyncView<T> extends StatelessWidget {
     return value.when(
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (error, _) => _Message(
-        icon: Icons.wifi_off,
-        text: 'Không tải được dữ liệu. Kiểm tra kết nối mạng rồi thử lại.',
+        icon: isServerError(error) ? Icons.cloud_off : Icons.wifi_off,
+        text: isServerError(error)
+            ? 'Không tải được dữ liệu. Máy chủ đang bị lỗi, thử lại sau.'
+            : 'Không tải được dữ liệu. Kiểm tra kết nối mạng rồi thử lại.',
         action: onRetry == null
             ? null
             : FilledButton(onPressed: onRetry, child: const Text('Thử lại')),
