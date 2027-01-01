@@ -1,6 +1,6 @@
 # EWU – English With You
 
-Ứng dụng học tiếng Anh trên Android: flashcard ôn tập theo SM-2, ngữ pháp, theo dõi tiến độ và streak.
+Ứng dụng học tiếng Anh trên Android: flashcard ôn tập theo SM-2, ngữ pháp, bài đọc, tra từ điển, nhắc học, XP và huy hiệu, theo dõi tiến độ và streak. Tài khoản `admin` có thêm màn quản trị nội dung.
 
 Đồ án cuối kỳ học phần **Lập trình trên thiết bị di động (CMP177)** – Nhóm 4.
 
@@ -76,11 +76,16 @@ Toàn bộ bảng, quyền (RLS) và dữ liệu mẫu nằm trong `supabase/`:
 | `migrations/*_flashcard_review.sql` | Hàm `record_review` (lưu 1 lượt ôn trong 1 transaction), `start_deck` (bắt đầu học cả bộ, không tạo trùng), trigger tự tạo thẻ ôn cho từ người dùng tự thêm |
 | `migrations/*_grammar_practice.sql` | Hàm `record_exercise_attempt` (lưu 1 câu ngữ pháp + cộng `daily_stats` trong 1 transaction); bổ sung đáp án đúng khác cho câu sắp xếp và nguồn tham khảo cho 3 bài |
 | `migrations/*_reading_passages.sql` | Bảng `reading_passages` + RLS (đọc khi đăng nhập, sửa khi admin) + 4 bài đọc mẫu (A1–B1, nguồn `EWU tự viết`) |
+| `migrations/*_xp_badges.sql` | XP trong `daily_stats`, bảng `badges` và `user_badges` |
+| `migrations/*_revoke_phase8_table_grants.sql` | Thu hồi quyền thừa trên bảng bài đọc và huy hiệu |
+| `templates/recovery.html` | Mẫu email đặt lại mật khẩu (mã 6 số) cho Supabase chạy trên máy |
 | `seed.sql` | 3 bộ từ × 20 từ, 3 bài ngữ pháp × 8 câu (đủ 3 dạng, có giải thích và nguồn tham khảo) |
 | `tests/rls_check.sql` | Kiểm tra RLS: tự tạo 3 user tạm, chạy 15 phép thử, rồi tự xóa |
 | `tests/flashcard_check.sql` | Kiểm tra 3 hàm trên với 2 tài khoản demo, chạy trong transaction rồi rollback |
 | `tests/grammar_check.sql` | Kiểm tra `record_exercise_attempt` (lưu lần làm, cắt 120 s, cộng `daily_stats`, RLS, `anon`), cũng rollback |
 | `tests/reading_check.sql` | Kiểm tra RLS `reading_passages`, trigger `words_enroll_owner` và chặn trùng cho từ thêm từ bài đọc, tự rollback |
+| `tests/admin_check.sql` | Kiểm tra chỉ admin được sửa nội dung dùng chung (2 tài khoản demo, rollback) |
+| `tests/xp_badges_check.sql` | Kiểm tra cộng XP và RLS huy hiệu (2 tài khoản demo, rollback) |
 | `demo_progress.sql` | Gán quyền admin và tạo tiến độ giả ~9 ngày cho tài khoản demo |
 
 **Dựng dữ liệu lên dự án Supabase chung** (chỉ một người làm, dùng Supabase CLI qua `npx supabase`):
@@ -88,8 +93,10 @@ Toàn bộ bảng, quyền (RLS) và dữ liệu mẫu nằm trong `supabase/`:
 ```powershell
 npx supabase login
 npx supabase link --project-ref <project-ref>
-npx supabase db push --include-seed
+npx supabase db push --remote --include-seed
 ```
+
+Thiếu `--remote` thì lệnh chỉ đẩy vào database trên máy.
 
 Máy có Docker thì chạy cục bộ: `npx supabase start` rồi `npx supabase db reset` (dựng lại bảng + seed bằng 1 lệnh).
 
@@ -127,12 +134,16 @@ Máy có Docker thì chạy cục bộ: `npx supabase start` rồi `npx supabase
 **Bài đọc & Tra từ điển** (Phase 8.2 & 8.3, `lib/features/reading/`, `lib/features/dictionary/`, `lib/features/flashcard/presentation/word_sheet.dart`):
 - Chuẩn hóa từ trước khi lưu và kiểm tra trùng đi qua đúng một hàm `normalizeTerm()` (`lib/features/flashcard/domain/term.dart`).
 - Bảng trượt `WordSheet` dùng chung cho cả chạm từ trong bài đọc (route `/vocabulary/readings/:id`) và ô tra từ ở tab Từ vựng.
-- Gọi Free Dictionary API qua `dio` (timeout 8 giây), hiện phiên âm và tối đa 3 nghĩa đầu; phát âm ưu tiên `just_audio`, không có/lỗi thì rơi về `flutter_tts`; 404 hoặc lỗi mạng có nút mở Cambridge Dictionary qua `url_launcher`.
+- Gọi Free Dictionary API qua `dio` (timeout 8 giây), hiện phiên âm và tối đa 3 nghĩa đầu; phát âm ưu tiên `just_audio`, không có/lỗi thì rơi về `flutter_tts`; 404, lỗi mạng hoặc máy chủ từ điển lỗi thì có nút mở Cambridge Dictionary qua `url_launcher`.
+
+**XP & huy hiệu** (Phase 8.4, `lib/features/gamification/`): mỗi thẻ ôn và mỗi câu ngữ pháp được cộng XP trong cùng transaction với lượt học; huy hiệu xem ở tab Tiến độ.
+
+**Quản trị nội dung** (Phase 8.5, `lib/features/admin/`): tài khoản có vai trò `admin` vào từ tab Tài khoản để thêm, sửa, xóa bộ từ, bài ngữ pháp và bài đọc. Quyền được chặn ở cả router và RLS.
 
 **Build Android trên máy có đường dẫn tiếng Việt có dấu** (thư mục `Môn Thiết bị di động`, tên user `Kha Nguyễn`): Gradle/Java báo `Could not find or load main class org.gradle.wrapper.GradleWrapperMain` rồi `Unable to establish loopback connection`. Cách đã chạy được (PowerShell):
 
 ```powershell
-subst W: "E:\Môn Thiết bị di động\EWU\nhom4_ewu"
+subst W: "E:\Môn Thiết bị di động\English_With_You-EWU-"   # đổi thành thư mục dự án trên máy bạn
 ```
 ```powershell
 cd W:\; New-Item -ItemType Directory -Force E:\DevCache\tmp; $env:TEMP='E:\DevCache\tmp'; $env:TMP='E:\DevCache\tmp'; $env:GRADLE_OPTS='-Djdk.net.unixdomain.tmpdir=E:\DevCache\tmp -Djava.io.tmpdir=E:\DevCache\tmp -Dorg.gradle.project.kotlin.incremental=false'; flutter run --dart-define-from-file=env.json
@@ -154,7 +165,7 @@ lib/
 - Package Android: `com.nhom4.ewu`, tên hiển thị **EWU**.
 - Riverpod viết tay (**không** dùng code generation), cả nhóm dùng chung một kiểu.
 - Màn hình không gọi Supabase trực tiếp: repository → provider → màn hình.
-- Mất mạng: mỗi yêu cầu chờ tối đa 12 giây (`core/supabase/timeout_http_client.dart`), hết giờ thì màn hình báo lỗi và có nút "Thử lại". Riverpod tự thử lại đã tắt (`core/utils/no_auto_retry.dart`).
+- Mất mạng: mỗi yêu cầu chờ tối đa 12 giây (`core/supabase/timeout_http_client.dart`), hết giờ thì màn hình báo lỗi và có nút "Thử lại". Máy chủ có trả lời nhưng báo lỗi thì app không báo mất mạng (`core/utils/server_error.dart`). Riverpod tự thử lại đã tắt (`core/utils/no_auto_retry.dart`).
 - Gọi `.order()` của Supabase phải ghi rõ `ascending: true` hoặc `false`: gói Dart mặc định xếp **giảm dần**, ngược với SQL.
 - Đổi giờ UTC sang "ngày học" chỉ qua `studyDay()` trong `lib/core/utils/study_day.dart`.
 
