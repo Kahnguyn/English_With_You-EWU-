@@ -23,6 +23,15 @@ class _FakeRepo implements GrammarRepository {
     saved.add((exerciseId: exerciseId, answer: answer, isCorrect: isCorrect));
   }
 
+  /// Khi [fail], máy chủ giả này không ghi gì, nên hỏi lại thì luôn là "chưa ghi".
+  @override
+  Future<bool> wasAttemptSaved({
+    required String exerciseId,
+    required String answer,
+    required int durationMs,
+  }) async =>
+      false;
+
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

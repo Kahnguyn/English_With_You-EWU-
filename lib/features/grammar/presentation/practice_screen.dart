@@ -58,6 +58,9 @@ class _PracticeSessionState extends ConsumerState<_PracticeSession> {
   bool? _result; // null = not checked yet
   var _saving = false;
 
+  /// Lần gửi gần nhất của câu này mà app chưa chắc máy chủ đã ghi hay chưa; null khi không có.
+  ({String answer, int durationMs})? _unconfirmedAttempt;
+
   bool get _done => _index >= _exercises.length;
   GrammarExercise get _exercise => _exercises[_index];
 
@@ -66,6 +69,10 @@ class _PracticeSessionState extends ConsumerState<_PracticeSession> {
         'multiple_choice' => _choice ?? '',
         _ => _text.text,
       };
+
+  /// Không cho sửa câu trả lời khi đã chấm, đang lưu, hoặc lần lưu trước chưa rõ kết quả.
+  /// Trường hợp cuối: máy chủ có thể đã ghi câu trả lời đó rồi, sửa nữa thì màn hình và máy chủ lệch nhau.
+  bool get _inputLocked => _result != null || _saving || _unconfirmedAttempt != null;
 
   @override
   void initState() {
@@ -87,6 +94,12 @@ class _PracticeSessionState extends ConsumerState<_PracticeSession> {
       return;
     }
 
+    // Nút "Thử lại" cũng có thể được bấm khi câu này đã chấm xong hoặc đã hết bài.
+    // Không dừng ở đây thì một câu bị ghi thêm lần nữa.
+    if (_done || _result != null) {
+      return;
+    }
+
     final String answer = _answer.trim();
     if (answer.isEmpty || _saving) {
       return;
@@ -100,24 +113,47 @@ class _PracticeSessionState extends ConsumerState<_PracticeSession> {
     // Lấy sẵn trước khi chờ mạng, phòng khi người dùng đóng màn hình trong lúc đang lưu.
     final ProviderContainer container = ProviderScope.containerOf(context, listen: false);
     final GrammarRepository repository = ref.read(grammarRepositoryProvider);
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    final String exerciseId = _exercise.id;
+
+    // Đang gửi lại thì bỏ thông báo lỗi của lần trước.
+    messenger.hideCurrentSnackBar();
 
     try {
-      await repository.recordAttempt(
-        exerciseId: _exercise.id,
-        answer: answer,
-        isCorrect: isCorrect,
-        durationMs: min(_questionWatch.elapsedMilliseconds, maxExerciseDurationMs),
-      );
+      // Bước 1: nếu lần gửi trước báo lỗi thì hỏi máy chủ xem lần đó đã ghi chưa.
+      // VÌ SAO? Mạng chậm thì có khi máy chủ đã ghi xong mà câu trả lời không về tới app.
+      // Cứ gửi lại luôn thì một câu bị tính thành hai, cộng cả XP hai lần.
+      final ({String answer, int durationMs})? previousAttempt = _unconfirmedAttempt;
+      bool alreadySaved = false;
+      if (previousAttempt != null) {
+        alreadySaved = await repository.wasAttemptSaved(
+          exerciseId: exerciseId,
+          answer: previousAttempt.answer,
+          durationMs: previousAttempt.durationMs,
+        );
+      }
+
+      // Bước 2: chưa ghi thì mới gửi. Gửi lại đúng thời gian làm của lần trước,
+      // để lần sau có phải hỏi máy chủ thì vẫn nhận ra được.
+      if (!alreadySaved) {
+        final int durationMs =
+            previousAttempt?.durationMs ?? min(_questionWatch.elapsedMilliseconds, maxExerciseDurationMs);
+        _unconfirmedAttempt = (answer: answer, durationMs: durationMs);
+        await repository.recordAttempt(
+          exerciseId: exerciseId,
+          answer: answer,
+          isCorrect: isCorrect,
+          durationMs: durationMs,
+        );
+      }
     } catch (error) {
-      // Giữ câu trả lời để người dùng bấm lại.
+      // Giữ câu trả lời để người dùng bấm lại. Ô trả lời vẫn bị khóa (xem _inputLocked).
       if (!mounted) {
         return;
       }
       setState(() {
         _saving = false;
       });
-      final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
-      messenger.hideCurrentSnackBar();
       messenger.showSnackBar(
         SnackBar(
           content: Text('Chưa lưu được: ${grammarErrorMessage(error)}'),
@@ -139,6 +175,7 @@ class _PracticeSessionState extends ConsumerState<_PracticeSession> {
         _correct = _correct + 1;
       }
       _saving = false;
+      _unconfirmedAttempt = null;
     });
   }
 
@@ -214,7 +251,7 @@ class _PracticeSessionState extends ConsumerState<_PracticeSession> {
                           key: ValueKey(exercise.id),
                           tokens: exercise.tokens,
                           placed: _placed,
-                          enabled: !checked && !_saving,
+                          enabled: !_inputLocked,
                           onChanged: (placed) => setState(() => _placed = placed),
                         ),
                       'multiple_choice' => Wrap(
@@ -225,13 +262,13 @@ class _PracticeSessionState extends ConsumerState<_PracticeSession> {
                               ChoiceChip(
                                 label: Text(option),
                                 selected: _choice == option,
-                                onSelected: checked || _saving ? null : (_) => setState(() => _choice = option),
+                                onSelected: _inputLocked ? null : (_) => setState(() => _choice = option),
                               ),
                           ],
                         ),
                       _ => TextField(
                           controller: _text,
-                          enabled: !checked && !_saving,
+                          enabled: !_inputLocked,
                           autocorrect: false,
                           enableSuggestions: false,
                           textInputAction: TextInputAction.done,
