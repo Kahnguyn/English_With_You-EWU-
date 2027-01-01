@@ -2,8 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/utils/server_error.dart';
 import '../../../core/widgets/async_view.dart';
 import '../../auth/data/auth_repository.dart';
+import '../../auth/presentation/auth_form.dart';
 import '../../auth/providers/auth_providers.dart';
 import '../../reminder/presentation/reminder_tile.dart';
 import '../data/profile_repository.dart';
@@ -33,7 +35,13 @@ class AccountScreen extends ConsumerWidget {
       await repository.updateDisplayName(profile.id, newName);
     } catch (error) {
       messenger.showSnackBar(
-        const SnackBar(content: Text('Không lưu được tên. Kiểm tra mạng rồi thử lại.')),
+        SnackBar(
+          content: Text(
+            isServerError(error)
+                ? 'Không lưu được tên. Máy chủ báo lỗi, thử lại sau.'
+                : 'Không lưu được tên. Kiểm tra mạng rồi thử lại.',
+          ),
+        ),
       );
       return;
     }
@@ -123,6 +131,7 @@ class _NameDialog extends StatefulWidget {
 
 class _NameDialogState extends State<_NameDialog> {
   late final _controller = TextEditingController(text: widget.initial);
+  String? _error;
 
   @override
   void dispose() {
@@ -131,15 +140,28 @@ class _NameDialogState extends State<_NameDialog> {
   }
 
   void _save() {
-    final name = _controller.text.trim();
-    if (name.isNotEmpty) Navigator.pop(context, name);
+    final String? error = validateRequired(_controller.text);
+    if (error != null) {
+      setState(() => _error = error);
+      return;
+    }
+    Navigator.pop(context, _controller.text.trim());
   }
 
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
       title: const Text('Tên hiển thị'),
-      content: TextField(controller: _controller, autofocus: true, maxLength: 40, onSubmitted: (_) => _save()),
+      content: TextField(
+        controller: _controller,
+        autofocus: true,
+        maxLength: 40,
+        decoration: InputDecoration(errorText: _error),
+        onChanged: (_) {
+          if (_error != null) setState(() => _error = null);
+        },
+        onSubmitted: (_) => _save(),
+      ),
       actions: [
         TextButton(onPressed: () => Navigator.pop(context), child: const Text('Hủy')),
         FilledButton(onPressed: _save, child: const Text('Lưu')),

@@ -18,7 +18,11 @@ class AdminLessonsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Bài ngữ pháp')),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => context.push('/admin/grammar/new'),
+        // Bài mới mặc định đứng cuối danh sách.
+        onPressed: () => context.push(
+          '/admin/grammar/new',
+          extra: (ref.read(adminLessonsProvider).value?.fold<int>(0, (m, l) => l.sortOrder > m ? l.sortOrder : m) ?? 0) + 1,
+        ),
         icon: const Icon(Icons.add),
         label: const Text('Thêm bài'),
       ),
@@ -68,9 +72,12 @@ class AdminLessonsScreen extends ConsumerWidget {
 
 /// Thêm bài ngữ pháp, hoặc sửa [lesson].
 class LessonFormScreen extends ConsumerStatefulWidget {
-  const LessonFormScreen({super.key, this.lesson});
+  const LessonFormScreen({super.key, this.lesson, this.nextSortOrder = 1});
 
   final AdminLesson? lesson;
+
+  /// Thứ tự gợi ý cho bài mới.
+  final int nextSortOrder;
 
   @override
   ConsumerState<LessonFormScreen> createState() => _LessonFormScreenState();
@@ -81,7 +88,7 @@ class _LessonFormScreenState extends ConsumerState<LessonFormScreen> with AdminF
   late final _level = TextEditingController(text: widget.lesson?.level);
   late final _summary = TextEditingController(text: widget.lesson?.summary);
   late final _content = TextEditingController(text: widget.lesson?.content);
-  late final _order = TextEditingController(text: '${widget.lesson?.sortOrder ?? 0}');
+  late final _order = TextEditingController(text: '${widget.lesson?.sortOrder ?? widget.nextSortOrder}');
 
   bool get _isEdit => widget.lesson != null;
 

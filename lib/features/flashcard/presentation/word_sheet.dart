@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
 import '../../../core/tts/speaker.dart';
+import '../../../core/utils/server_error.dart';
 import '../../auth/presentation/auth_form.dart';
 import '../../auth/providers/auth_providers.dart';
 import '../../dictionary/data/dictionary_repository.dart';
@@ -233,7 +234,13 @@ class _WordSheetState extends ConsumerState<WordSheet> {
     } else if (known.hasError && !known.isLoading) {
       body = Row(
         children: [
-          const Expanded(child: Text('Không kiểm tra được flashcard của bạn. Kiểm tra mạng rồi thử lại.')),
+          Expanded(
+            child: Text(
+              isServerError(known.error!)
+                  ? 'Không kiểm tra được flashcard của bạn. Máy chủ báo lỗi, thử lại sau.'
+                  : 'Không kiểm tra được flashcard của bạn. Kiểm tra mạng rồi thử lại.',
+            ),
+          ),
           TextButton(onPressed: () => ref.invalidate(knownTermsProvider), child: const Text('Thử lại')),
         ],
       );
@@ -388,6 +395,12 @@ class _DictionarySection extends StatelessWidget {
           case DictionaryLookupStatus.error:
             return _LookupFallback(
               message: 'Không tra được từ điển. Kiểm tra mạng rồi thử lại.',
+              onRetry: onRetry,
+              onOpenExternal: onOpenExternal,
+            );
+          case DictionaryLookupStatus.serverError:
+            return _LookupFallback(
+              message: 'Từ điển đang bị lỗi. Thử lại sau.',
               onRetry: onRetry,
               onOpenExternal: onOpenExternal,
             );

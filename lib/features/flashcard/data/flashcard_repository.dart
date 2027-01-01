@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/supabase/supabase_setup.dart';
+import '../../../core/utils/server_error.dart';
 import '../../gamification/domain/gamification.dart';
 import '../domain/sm2.dart';
 
@@ -161,6 +162,7 @@ String flashcardErrorMessage(Object error) {
     if (error.code == '23505') return 'Bạn đã có thẻ cho từ này rồi.';
     return 'Máy chủ báo lỗi, thử lại sau.';
   }
+  if (isServerError(error)) return 'Máy chủ báo lỗi, thử lại sau.';
   return 'Không kết nối được. Kiểm tra mạng rồi thử lại.';
 }
 

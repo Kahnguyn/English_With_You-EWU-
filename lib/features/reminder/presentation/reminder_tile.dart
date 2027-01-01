@@ -86,7 +86,7 @@ class _ReminderTileState extends ConsumerState<ReminderTile> {
     if (result == ReminderSaveResult.permissionDenied) {
       await _explainPermission();
     } else if (result == ReminderSaveResult.savedOnPhoneOnly) {
-      _showMessage('Đã lưu trên máy này. Chưa lưu được lên tài khoản vì mất mạng.');
+      _showMessage('Đã lưu trên máy này. Chưa lưu được lên tài khoản.');
     }
   }
 

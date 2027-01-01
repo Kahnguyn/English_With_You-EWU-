@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/supabase/supabase_setup.dart';
+import '../../../core/utils/server_error.dart';
 import '../../gamification/domain/gamification.dart';
 
 /// Dạng câu hỏi app biết hiển thị. Thêm dạng mới: thêm vào đây và vào màn làm bài, không cần đổi bảng.
@@ -83,7 +84,7 @@ class GrammarExercise {
 
 /// Lỗi hiển thị cho các màn ngữ pháp.
 String grammarErrorMessage(Object error) =>
-    error is PostgrestException ? 'Máy chủ báo lỗi, thử lại sau.' : 'Không kết nối được. Kiểm tra mạng rồi thử lại.';
+    isServerError(error) ? 'Máy chủ báo lỗi, thử lại sau.' : 'Không kết nối được. Kiểm tra mạng rồi thử lại.';
 
 /// Chỗ duy nhất phần ngữ pháp đọc/ghi Supabase.
 class GrammarRepository {

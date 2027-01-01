@@ -9,7 +9,8 @@ const Duration dictionaryLookupTimeout = Duration(seconds: 8);
 /// Nguồn ghi vào cột `words.source` khi thẻ lấy được dữ liệu từ Free Dictionary API.
 const String freeDictionarySource = 'Free Dictionary API';
 
-enum DictionaryLookupStatus { found, notFound, error }
+/// `error` = không liên lạc được; `serverError` = từ điển có trả lời nhưng báo lỗi.
+enum DictionaryLookupStatus { found, notFound, error, serverError }
 
 class DictionaryLookupResult {
   const DictionaryLookupResult({required this.status, this.entry});
@@ -20,6 +21,9 @@ class DictionaryLookupResult {
         entry = null;
   const DictionaryLookupResult.error()
       : status = DictionaryLookupStatus.error,
+        entry = null;
+  const DictionaryLookupResult.serverError()
+      : status = DictionaryLookupStatus.serverError,
         entry = null;
 
   final DictionaryLookupStatus status;
@@ -54,6 +58,11 @@ class DictionaryRepository {
         return const DictionaryLookupResult.notFound();
       }
       return DictionaryLookupResult.found(entry);
+    } on DioException catch (error) {
+      // Có response nghĩa là đã tới được máy chủ từ điển, chỉ là nó trả về mã lỗi (vd 500, 429).
+      return error.response == null
+          ? const DictionaryLookupResult.error()
+          : const DictionaryLookupResult.serverError();
     } catch (_) {
       return const DictionaryLookupResult.error();
     }
